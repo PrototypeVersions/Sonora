@@ -1,0 +1,133 @@
+{
+  "sonora": 1,
+  "title": "Orchestral Odyssey",
+  "subtitle": "Peaceful melody → orchestra → mysterious machines → home, and round again",
+  "description": "Start with a simple melody, violin-like volume swells, a low cello line and a sparkle of harmonics. The world stacks them into an orchestra, lets the strings take flight by resampling the MOOD's swells, wanders into strange electronic machinery, and finally returns to something peaceful before setting out again.",
+  "category": "journey",
+  "tags": ["orchestral", "cinematic", "electronic", "endless", "swells"],
+  "palette": ["#141b33", "#e8a96b", "#8fb7e8", "#f6ead2"],
+  "tempo": { "bpm": 70, "meter": 4 },
+  "key": "G",
+  "scale": "major",
+  "rig": {
+    "setup": "lab",
+    "tmpPreset": "lab:A",
+    "destructive": true,
+    "physical": [
+      { "device": "mood", "text": "All DIP switches off." },
+      { "device": "crybaby", "text": "Leave the wah parked (heel down) unless a phase cues it." }
+    ]
+  },
+  "start": {
+    "mood": { "time": 0.75, "mix": 0.45, "length": 0.65, "modifyWet": 0.7, "clock": 0.8, "modifyLoop": 0.55, "wetMode": "reverb", "routing": "in", "loopMode": "stretch", "channels": "wet" },
+    "blooper": { "volume": 0.8, "layers": 1, "repeats": 1, "stability": 0.05, "mode": "normal", "modAOn": false, "modBOn": false },
+    "tmp": { "exp3": 0.55, "exp4": 0.2 }
+  },
+  "phases": [
+    {
+      "id": "prelude",
+      "title": "Prelude",
+      "text": "Four short recordings become the orchestra.",
+      "kind": "gather",
+      "seeds": [
+        {
+          "title": "Peaceful melody",
+          "text": "In open position, play this simple tune twice, slowly, letting notes overlap: G, B, E, D, G, E, B, A.",
+          "music": { "riff": [ { "string": 3, "fret": 0 }, { "string": 2, "fret": 0 }, { "string": 1, "fret": 0 }, { "string": 2, "fret": 3 }, { "string": 1, "fret": 3 }, { "string": 1, "fret": 0 }, { "string": 2, "fret": 0 }, { "string": 3, "fret": 2 } ], "step": 1, "feel": "Like humming to yourself." },
+          "record": { "bars": 4, "as": "new", "slot": 1 }
+        },
+        {
+          "title": "Violin swells",
+          "text": "Turn your guitar's volume knob all the way down. Strum each chord once, then roll the volume up slowly so it swells in like a string section: G, Em, Cadd9, D, one per bar.",
+          "music": { "chords": [ { "chord": "G", "frets": "320003", "bars": 1 }, { "chord": "Em", "frets": "022000", "bars": 1 }, { "chord": "Cadd9", "frets": "x32030", "bars": 1 }, { "chord": "D", "frets": "xx0232", "bars": 1 } ], "pattern": "pad", "rhythm": "One strum per bar, volume knob swell." },
+          "record": { "bars": 4, "as": "overdub" }
+        },
+        {
+          "title": "Cello line",
+          "text": "One low note per bar, long and steady: G on the low E string (3rd fret), open low E, C on the A string (3rd fret), D on the A string (5th fret).",
+          "music": { "riff": [ { "string": 6, "fret": 3 }, { "string": 6, "fret": 0 }, { "string": 5, "fret": 3 }, { "string": 5, "fret": 5 } ], "step": 4 },
+          "record": { "bars": 4, "as": "overdub" }
+        },
+        {
+          "title": "Sparkle",
+          "text": "Touch the 12th-fret harmonics on the top three strings, then the 7th-fret harmonics on the D and G strings. Let them ring.",
+          "music": { "riff": [ { "string": 3, "fret": 12, "harmonic": true }, { "string": 2, "fret": 12, "harmonic": true }, { "string": 1, "fret": 12, "harmonic": true }, { "string": 4, "fret": 7, "harmonic": true }, { "string": 3, "fret": 7, "harmonic": true } ], "step": 2 },
+          "record": { "bars": 4, "as": "overdub", "slot": 2 }
+        }
+      ]
+    },
+    {
+      "id": "chorale",
+      "title": "Dawn chorale",
+      "text": "Peaceful. The layers enter one by one.",
+      "length": "3m",
+      "glide": "15s",
+      "state": { "blooper": { "layers": 0.25 } },
+      "behaviors": [
+        { "type": "ramp", "target": "blooper.layers", "from": 0.25, "to": 1, "over": "3m", "label": "The orchestra assembles" },
+        { "type": "drift", "target": "mood.time", "min": 0.6, "max": 0.85, "speed": 0.3 }
+      ]
+    },
+    {
+      "id": "swell",
+      "title": "The orchestra swells",
+      "text": "Huge reverbs; the MOOD stretches every swell into a section.",
+      "length": "5m",
+      "glide": "30s",
+      "state": { "mood": { "channels": "both", "routing": "both", "loopMode": "stretch", "mix": 0.6 }, "tmp": { "exp3": 0.75 } },
+      "behaviors": [
+        { "type": "breathe", "target": "mood.mix", "min": 0.45, "max": 0.75, "period": "32 bars", "shape": "breath", "label": "Orchestral breathing" },
+        { "type": "drift", "target": "mood.length", "min": 0.5, "max": 0.9, "speed": 0.35 },
+        { "type": "capture", "every": 12, "chance": 0.7 },
+        { "type": "tide", "target": "tmp.exp3", "min": 0.55, "max": 0.9, "period": "4m" }
+      ]
+    },
+    {
+      "id": "flight",
+      "title": "Strings take flight",
+      "text": "The Blooper resamples the MOOD's swells into new loops.",
+      "length": "5m",
+      "glide": "20s",
+      "state": { "mood": { "routing": "both", "loopMode": "tape", "modifyLoop": 0.72 } },
+      "behaviors": [
+        { "type": "loop", "mode": "resample", "every": 24, "bars": 4, "chance": 0.7 },
+        { "type": "drift", "target": "mood.modifyLoop", "min": 0.55, "max": 0.85, "speed": 0.4, "label": "Fragments rising in pitch" },
+        { "type": "breathe", "target": "blooper.volume", "min": 0.65, "max": 0.88, "period": "16 bars" }
+      ]
+    },
+    {
+      "id": "machines",
+      "title": "Mysterious machines",
+      "text": "Into the engine room: slices, stutters and stepped speeds.",
+      "length": "5m",
+      "glide": "25s",
+      "tmpPreset": "lab:B",
+      "state": { "mood": { "wetMode": "slip", "loopMode": "env", "clock": 0.35, "time": 0.4, "modifyWet": 0.55 }, "tmp": { "exp4": 0.45, "exp3": 0.4 } },
+      "behaviors": [
+        { "type": "steps", "target": "blooper.modASlot", "values": ["1", "2", "3"], "every": 16, "order": "random" },
+        { "type": "pulse", "target": "blooper.modAOn", "every": 8, "length": 4, "chance": 0.7, "label": "Machine A engages" },
+        { "type": "pulse", "target": "blooper.modBOn", "every": 12, "length": 2, "chance": 0.5, "label": "Machine B stutters" },
+        { "type": "drift", "target": "mood.clock", "min": 0.2, "max": 0.5, "speed": 0.6 },
+        { "type": "steps", "target": "mood.loopMode", "values": ["env", "tape", "env", "stretch"], "every": 16 }
+      ]
+    },
+    {
+      "id": "home",
+      "title": "Returning home",
+      "text": "The first melody, clean and quiet again.",
+      "length": "4m",
+      "glide": "40s",
+      "tmpPreset": "lab:A",
+      "onEnter": [ { "blooper": "recall", "slot": 1 } ],
+      "state": { "mood": { "wetMode": "reverb", "loopMode": "stretch", "clock": 0.85, "time": 0.7, "mix": 0.4, "channels": "wet" }, "blooper": { "volume": 0.75, "layers": 1, "modAOn": false, "modBOn": false }, "tmp": { "exp3": 0.5, "exp4": 0.15 } },
+      "behaviors": [
+        { "type": "drift", "target": "mood.time", "min": 0.55, "max": 0.8, "speed": 0.25 }
+      ]
+    }
+  ],
+  "forever": { "cycle": ["swell", "flight", "machines", "home"], "mutate": 0.1 },
+  "invitations": [
+    { "id": "solo-violin", "title": "A solo violin", "text": "With the volume-knob swell, play a slow line on the B string around frets 7 to 12 (G major).", "music": { "scale": "G major", "position": 7 }, "record": { "bars": 4, "as": "overdub" }, "when": "phase == 'swell' and phaseMinutes > 1.5", "cooldown": "15m" },
+    { "id": "signal", "title": "Signal from the machines", "text": "Short, percussive muted notes, anywhere. Rhythm over pitch.", "music": { "riff": [ { "string": 4, "fret": 5 }, { "string": 4, "fret": 5 }, { "rest": true, "string": 4, "fret": 5 }, { "string": 3, "fret": 7 } ], "step": 0.5 }, "record": { "bars": 2, "as": "overdub" }, "when": "phase == 'machines' and phaseMinutes > 1", "cooldown": "15m" }
+  ]
+}

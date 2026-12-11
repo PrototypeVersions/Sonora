@@ -1,0 +1,79 @@
+{
+  "sonora": 1,
+  "title": "Bending Time with the Blooper",
+  "subtitle": "Record one loop, then hear what every Blooper control and modifier does to it",
+  "description": "A hands-on tour of the Blooper. Record a four-bar loop, then Sonora demonstrates Layers, Repeats, each modifier slot, Additive mode and Stability on your own playing, with plain explanations as it goes.",
+  "category": "lesson",
+  "tags": ["lesson", "blooper", "looping", "learn"],
+  "palette": ["#0e1a1a", "#7ad1c1", "#f0866a", "#ecf3ee"],
+  "tempo": { "bpm": 84, "meter": 4 },
+  "key": "A",
+  "scale": "minor pentatonic",
+  "rig": { "setup": "lab", "tmpPreset": "lab:A", "destructive": true, "physical": [ { "device": "blooper", "text": "Default modifier banks in BLIP: A = 1 smooth speed, 2 dropper, 3 trimmer; B = 4 stepped speed, 5 scrambler, 6 filter." } ] },
+  "start": {
+    "mood": { "channels": "off", "mix": 0.2 },
+    "blooper": { "volume": 0.85, "layers": 1, "repeats": 1, "stability": 0, "mode": "normal", "modA": 0.5, "modB": 0.5, "modAOn": false, "modBOn": false, "modASlot": "1", "modBSlot": "4" },
+    "tmp": { "exp3": 0.25, "exp4": 0.0 }
+  },
+  "phases": [
+    {
+      "id": "record", "title": "Record a loop", "kind": "gather",
+      "seeds": [
+        { "title": "Base loop", "text": "Am, C, G, D: one bar each, strummed simply.", "music": { "chords": [ { "chord": "Am", "frets": "x02210", "bars": 1 }, { "chord": "C", "frets": "x32010", "bars": 1 }, { "chord": "G", "frets": "320003", "bars": 1 }, { "chord": "D", "frets": "xx0232", "bars": 1 } ], "pattern": "strum" }, "record": { "bars": 4, "as": "new" } },
+        { "title": "A melody layer", "text": "A few notes from A minor pentatonic at the 5th fret over the top.", "music": { "scale": "A minor pentatonic", "position": 5 }, "record": { "bars": 4, "as": "overdub" } }
+      ]
+    },
+    {
+      "id": "layers", "title": "Layers: undo as a knob", "length": "60s",
+      "text": "Layers peels your overdubs away and brings them back. Listen to the melody vanish and return.",
+      "behaviors": [ { "type": "breathe", "target": "blooper.layers", "min": 0, "max": 1, "period": "8 bars", "label": "Layers" } ]
+    },
+    {
+      "id": "smooth", "title": "Mod A · 1: Smooth speed", "length": "60s",
+      "text": "Bends time smoothly, like a tape machine slowing down. Twelve o'clock is normal speed.",
+      "state": { "blooper": { "modASlot": "1", "modAOn": true } },
+      "behaviors": [ { "type": "breathe", "target": "blooper.modA", "min": 0.15, "max": 0.85, "period": "8 bars", "label": "Mod A" } ],
+      "onEnter": [ { "set": { "blooper.layers": 1 } } ]
+    },
+    {
+      "id": "dropper", "title": "Mod A · 2: Dropper", "length": "45s",
+      "text": "Randomly drops pieces of the loop out, making new rhythms from gaps.",
+      "state": { "blooper": { "modASlot": "2", "modAOn": true } },
+      "behaviors": [ { "type": "breathe", "target": "blooper.modA", "min": 0.3, "max": 0.9, "period": "8 bars" } ]
+    },
+    {
+      "id": "trimmer", "title": "Mod A · 3: Trimmer", "length": "45s",
+      "text": "Shortens the loop from the end. Small values make stuttering mini-loops.",
+      "state": { "blooper": { "modASlot": "3", "modAOn": true } },
+      "behaviors": [ { "type": "breathe", "target": "blooper.modA", "min": 0.2, "max": 0.9, "period": "8 bars" } ]
+    },
+    {
+      "id": "stepped", "title": "Mod B · 4: Stepped speed", "length": "45s",
+      "text": "Jumps between musical speeds: half, normal, double. Down an octave, up an octave.",
+      "state": { "blooper": { "modAOn": false, "modBSlot": "4", "modBOn": true } },
+      "behaviors": [ { "type": "steps", "target": "blooper.modB", "values": [0.5, 0.25, 0.5, 0.8], "every": 2 } ]
+    },
+    {
+      "id": "scrambler", "title": "Mod B · 5: Scrambler", "length": "45s",
+      "text": "Reorders slices of the loop on the beat.",
+      "state": { "blooper": { "modBSlot": "5", "modBOn": true, "modB": 0.6 } }
+    },
+    {
+      "id": "filter", "title": "Mod B · 6: Filter", "length": "45s",
+      "text": "A filter sweep over the loop: dark below noon, thin above.",
+      "state": { "blooper": { "modBSlot": "6", "modBOn": true } },
+      "behaviors": [ { "type": "breathe", "target": "blooper.modB", "min": 0.1, "max": 0.9, "period": "8 bars" } ]
+    },
+    {
+      "id": "additive", "title": "Additive mode: printing changes", "length": "90s",
+      "text": "In Additive mode, an overdub re-records the loop through the modifiers, so the change becomes permanent. Sonora does a few passes; listen to the loop drift further each time.",
+      "state": { "blooper": { "modBOn": false, "modAOn": false } },
+      "behaviors": [ { "type": "loop", "mode": "mutate", "every": 8, "passBars": 4, "maxGenerations": 3, "use": "A", "modA": [0.35, 0.65], "renew": "undo" } ]
+    },
+    {
+      "id": "stability", "title": "Stability: tape wear", "length": "60s",
+      "text": "Adds wow, flutter, noise and darkening, like an old cassette.",
+      "behaviors": [ { "type": "ramp", "target": "blooper.stability", "from": 0, "to": 0.8, "over": "50s" } ]
+    }
+  ]
+}

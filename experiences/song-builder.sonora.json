@@ -1,0 +1,73 @@
+{
+  "sonora": 1,
+  "title": "Song Builder",
+  "subtitle": "Record a verse and a chorus; Sonora arranges them into a song you can sing or solo over",
+  "description": "Record a four-bar verse and a four-bar chorus into Blooper slots 1 and 2. Sonora then plays them as a song form (verse, verse, chorus, verse...) by switching slots on the bar, invites you to add a melody to each part, and brings in a bridge of pure atmosphere. A simple way to sketch a whole composition.",
+  "category": "song",
+  "tags": ["songwriting", "arrangement", "conventional", "rock", "pop"],
+  "palette": ["#121a24", "#f2b35b", "#7ad1c1", "#f5ebd9"],
+  "tempo": { "bpm": 92, "meter": 4 },
+  "key": "A",
+  "scale": "major",
+  "rig": { "setup": "lab", "tmpPreset": "lab:C", "destructive": true, "physical": [ { "device": "blooper", "text": "Saving loops: if Hardware Lab shows MIDI saving doesn't work, Sonora asks you to save slots 1 and 2 by hand." } ] },
+  "start": {
+    "mood": { "time": 0.4, "mix": 0.18, "length": 0.4, "modifyWet": 0.35, "clock": 0.8, "wetMode": "reverb", "routing": "in", "loopMode": "tape", "channels": "wet" },
+    "blooper": { "volume": 0.8, "layers": 1, "repeats": 1, "stability": 0.03, "mode": "normal" },
+    "tmp": { "exp3": 0.3, "exp4": 0.12 }
+  },
+  "phases": [
+    {
+      "id": "write",
+      "title": "Write the parts",
+      "kind": "gather",
+      "seeds": [
+        {
+          "title": "Verse",
+          "text": "A, F#m, D, E, one bar each. Strum a steady pattern: down, down-up, up-down-up.",
+          "music": { "chords": [ { "chord": "A", "frets": "x02220", "bars": 1 }, { "chord": "F#m", "frets": "244222", "bars": 1 }, { "chord": "D", "frets": "xx0232", "bars": 1 }, { "chord": "E", "frets": "022100", "bars": 1 } ], "pattern": "strum", "rhythm": "D, D-U, U-D-U" },
+          "record": { "bars": 4, "as": "new", "slot": 1 }
+        },
+        {
+          "title": "Chorus",
+          "text": "D, A, E, F#m, one bar each, strummed harder and more open than the verse.",
+          "music": { "chords": [ { "chord": "D", "frets": "xx0232", "bars": 1 }, { "chord": "A", "frets": "x02220", "bars": 1 }, { "chord": "E", "frets": "022100", "bars": 1 }, { "chord": "F#m", "frets": "244222", "bars": 1 } ], "pattern": "strum" },
+          "record": { "bars": 4, "as": "new", "slot": 2 }
+        }
+      ]
+    },
+    {
+      "id": "song",
+      "title": "The song",
+      "text": "Verse, verse, chorus... sing, hum or solo over it.",
+      "length": "4m",
+      "onEnter": [ { "blooper": "recall", "slot": 1 } ],
+      "music": { "scale": "A major pentatonic", "position": 5 },
+      "behaviors": [
+        { "type": "loop", "mode": "rotate", "slots": [1, 1, 2, 1, 2, 2], "every": 8 }
+      ]
+    },
+    {
+      "id": "bridge",
+      "title": "Bridge",
+      "text": "The song dissolves into atmosphere for a moment.",
+      "length": "1.5m",
+      "glide": "8s",
+      "state": { "mood": { "mix": 0.6, "channels": "both", "routing": "both", "loopMode": "stretch", "time": 0.8 }, "blooper": { "volume": 0.6 }, "tmp": { "exp3": 0.65 } },
+      "behaviors": [ { "type": "capture", "every": 8 } ]
+    },
+    {
+      "id": "outro",
+      "title": "Last chorus",
+      "text": "Back to the chorus, then a long fade.",
+      "length": "2m",
+      "glide": "6s",
+      "onEnter": [ { "blooper": "recall", "slot": 2 } ],
+      "state": { "mood": { "mix": 0.25, "channels": "wet" }, "blooper": { "volume": 0.85 }, "tmp": { "exp3": 0.35 } },
+      "behaviors": [ { "type": "ramp", "target": "blooper.volume", "from": 0.85, "to": 0.15, "over": "2m", "curve": "in" } ]
+    }
+  ],
+  "forever": { "cycle": ["song", "bridge", "outro"], "mutate": 0.05 },
+  "invitations": [
+    { "id": "melody", "title": "Add a melody", "text": "Hum or play a simple melody over this part in A major pentatonic. It gets layered onto the part you're hearing.", "music": { "scale": "A major pentatonic", "position": 5 }, "record": { "bars": 4, "as": "overdub" }, "when": "phase == 'song' and phaseMinutes > 0.5", "cooldown": "4m" }
+  ]
+}

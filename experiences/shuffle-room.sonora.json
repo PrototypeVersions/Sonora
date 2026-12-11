@@ -1,0 +1,55 @@
+{
+  "sonora": 1,
+  "title": "The Shuffle Room",
+  "subtitle": "A Texas shuffle groove and a wah that talks back",
+  "description": "Record a classic E shuffle riff, add stabs, then solo in E blues while the room keeps the groove tight. The world cues wah moves and suggests licks; the MOOD only appears when you stop, catching your last phrase like a slapback memory.",
+  "category": "jam",
+  "tags": ["blues", "rock", "groove", "wah", "conventional"],
+  "palette": ["#1b1210", "#e8964a", "#c9b27c", "#f4e6cf"],
+  "tempo": { "bpm": 112, "meter": 4 },
+  "key": "E",
+  "scale": "blues",
+  "rig": { "setup": "lab", "tmpPreset": "lab:C", "destructive": false, "physical": [ { "device": "crybaby", "text": "Within reach. The solo phase cues it." } ] },
+  "start": {
+    "mood": { "time": 0.3, "mix": 0.2, "length": 0.35, "modifyWet": 0.3, "clock": 0.8, "modifyLoop": 0.5, "wetMode": "delay", "routing": "in", "loopMode": "tape", "channels": "wet" },
+    "blooper": { "volume": 0.8, "layers": 1, "repeats": 1, "stability": 0.03, "mode": "normal" },
+    "tmp": { "exp3": 0.2, "exp4": 0.12 }
+  },
+  "phases": [
+    {
+      "id": "groove",
+      "title": "The groove",
+      "kind": "gather",
+      "seeds": [
+        {
+          "title": "Shuffle riff",
+          "text": "The boogie: low E open, alternating with the A string at the 2nd and 4th frets, swung eighth notes. Palm-mute lightly.",
+          "music": { "riff": [ { "string": 6, "fret": 0 }, { "string": 5, "fret": 2 }, { "string": 6, "fret": 0 }, { "string": 5, "fret": 2 }, { "string": 6, "fret": 0 }, { "string": 5, "fret": 4 }, { "string": 6, "fret": 0 }, { "string": 5, "fret": 2 } ], "step": 0.5, "feel": "Swung. Long-short, long-short." },
+          "record": { "bars": 4, "as": "new" }
+        },
+        {
+          "title": "Stabs",
+          "text": "E9 chord stabs on the 'and' of beat 2 and on beat 4. Short and snappy.",
+          "music": { "chords": [ { "chord": "E9", "frets": "x7677x" } ], "rhythm": "Short stabs: & of 2, and 4." },
+          "record": { "bars": 4, "as": "overdub" }
+        }
+      ]
+    },
+    {
+      "id": "solo",
+      "title": "Your solo",
+      "text": "E blues, box 1 at the open position or 12th fret.",
+      "length": "endless",
+      "music": { "scale": "E blues", "position": 12, "wah": "Rock the wah on beats 2 and 4 for a talking rhythm sound." },
+      "behaviors": [
+        { "type": "follow", "target": "mood.mix", "feature": "silence", "min": 0.05, "max": 0.45, "scale": 4, "smooth": "0.6s", "label": "Slapback memory when you pause" }
+      ],
+      "rules": [
+        { "when": "silence > 1.5 and silence < 3", "do": [ { "mood": "capture" } ], "cooldown": "20s" }
+      ]
+    }
+  ],
+  "invitations": [
+    { "id": "turnaround", "title": "Add a turnaround", "text": "Over the last bar, walk down: B, Bb, A, G# on the G string (frets 4, 3, 2, 1).", "music": { "riff": [ { "string": 3, "fret": 4 }, { "string": 3, "fret": 3 }, { "string": 3, "fret": 2 }, { "string": 3, "fret": 1 } ], "step": 1 }, "record": { "bars": 1, "as": "overdub" }, "every": "7m" }
+  ]
+}

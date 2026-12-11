@@ -1,0 +1,16 @@
+{
+  "worlds": [
+    "glass-forest.sonora.json",
+    "orchestral-odyssey.sonora.json",
+    "derelict-station-blues.sonora.json",
+    "silence-garden.sonora.json",
+    "tape-ghosts.sonora.json",
+    "iron-tide.sonora.json",
+    "neon-rain.sonora.json",
+    "after-hours.sonora.json",
+    "shuffle-room.sonora.json",
+    "song-builder.sonora.json",
+    "lesson-mood.sonora.json",
+    "lesson-blooper.sonora.json"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "name": "Sonora A MOOD>Blooper",
+  "bpm": 80,
+  "blocks": [
+    {
+      "model": "'65 Twin Reverb",
+      "category": "combos",
+      "settings": {
+        "Bright": "Off",
+        "Volume": 32,
+        "Treble": 55,
+        "Middle": 50,
+        "Bass": 45,
+        "Reverb": 0,
+        "Speed": 40,
+        "Intensity": 0,
+        "Cabinet": "FenTwnRvb_Jensen_C12K",
+        "Mic": "sm57",
+        "Mic Position": "capEdge",
+        "Mic Distance": "1inch",
+        "Amp Level": 55,
+        "Noise Gate": "OFF",
+        "Mic Axis": "on_axis",
+        "High Cut": 12000,
+        "Low Cut": 80,
+        "Cabinet2": "FenTwnRvb_Jensen_C12K",
+        "Mic 2": "r121",
+        "Mic 2 Position": "cap",
+        "Mic 2 Distance": "2inch",
+        "Mic 2 Axis": "on_axis",
+        "High Cut 2": 12000,
+        "Low Cut 2": 80,
+        "Enable Mic 2": "Off",
+        "Pan 1": 50,
+        "Pan 2": 50,
+        "Blend": 0
+      }
+    },
+    {
+      "model": "FX Loop 3",
+      "settings": {
+        "Spillover": "On"
+      }
+    },
+    {
+      "model": "FX Loop 4",
+      "settings": {
+        "Spillover": "On"
+      }
+    },
+    {
+      "model": "Digital Delay",
+      "on": true,
+      "spillover": true,
+      "settings": {
+        "Time": 420,
+        "Tap Div": "1/4",
+        "Feedback": 30,
+        "Mix": 15,
+        "Tone": 45
+      }
+    },
+    {
+      "model": "Large Hall Reverb",
+      "on": true,
+      "spillover": true,
+      "settings": {
+        "Mix": 25,
+        "Pre-Delay": 30,
+        "Decay": 55,
+        "Damping": 45,
+        "Diffuse": 70,
+        "Hall Size": 70,
+        "High EQ": -2,
+        "Low EQ": -1,
+        "Mod": 30,
+        "Disperse": "On",
+        "Spillover": "On"
+      }
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "sonora": 1,
+  "title": "Iron Tide",
+  "subtitle": "A doom riff that slowly collapses into ruins",
+  "description": "Record one crushing riff and a feedback scream. The riff loops through a cathedral of sound, then the machinery breaks: half-speed lurches, grain-crushed echoes and tape rot pull it apart, until the ruins call for a new riff.",
+  "category": "jam",
+  "tags": ["metal", "doom", "heavy", "experimental"],
+  "palette": ["#140d0d", "#d9483b", "#8b8f99", "#f0d9c0"],
+  "tempo": { "bpm": 62, "meter": 4 },
+  "key": "E",
+  "scale": "minor",
+  "rig": { "setup": "lab", "tmpPreset": "lab:D", "destructive": true, "physical": [ { "device": "crybaby", "text": "Wah for the scream seed." } ] },
+  "start": {
+    "mood": { "time": 0.55, "mix": 0.3, "length": 0.45, "modifyWet": 0.5, "clock": 0.6, "modifyLoop": 0.35, "wetMode": "delay", "routing": "in", "loopMode": "tape", "channels": "wet" },
+    "blooper": { "volume": 0.85, "layers": 1, "repeats": 1, "stability": 0.1, "mode": "normal", "modASlot": "1", "modBSlot": "4" },
+    "tmp": { "exp3": 0.3, "exp4": 0.2 }
+  },
+  "phases": [
+    {
+      "id": "forge",
+      "title": "The forge",
+      "kind": "gather",
+      "seeds": [
+        {
+          "title": "The riff",
+          "text": "Heavy and slow: E5 for two bars, G5 for one, F#5 for one. Hit each power chord once and let it ring, choke it just before the next.",
+          "music": { "chords": [ { "chord": "E5", "frets": "022xxx", "bars": 2 }, { "chord": "G5", "frets": "355xxx", "bars": 1 }, { "chord": "F#5", "frets": "244xxx", "bars": 1 } ], "pattern": "pad", "feel": "Glacial. Every hit like a falling stone." },
+          "record": { "bars": 4, "as": "new", "slot": 3 }
+        },
+        {
+          "title": "Feedback scream",
+          "text": "Hold a high bent note on the G string (14th fret bent up) and sweep the wah slowly.",
+          "music": { "riff": [ { "string": 3, "fret": 14, "dur": 8 } ], "wah": "Toe slowly to heel and back." },
+          "record": { "bars": 4, "as": "overdub" }
+        }
+      ]
+    },
+    {
+      "id": "cathedral",
+      "title": "Riff cathedral",
+      "text": "The riff, enormous. Play over it if you like.",
+      "length": "4m",
+      "glide": "10s",
+      "state": { "mood": { "wetMode": "reverb", "time": 0.8, "mix": 0.4 }, "tmp": { "exp3": 0.55 } },
+      "behaviors": [
+        { "type": "breathe", "target": "mood.mix", "min": 0.3, "max": 0.55, "period": "16 bars" },
+        { "type": "drift", "target": "mood.modifyWet", "min": 0.4, "max": 0.75, "speed": 0.4 }
+      ],
+      "rules": [ { "when": "intensity > 0.7", "do": [ { "set": { "mood.loopMode": "env", "mood.channels": "both" } } ], "cooldown": "30s", "say": "The cathedral shakes." } ]
+    },
+    {
+      "id": "collapse",
+      "title": "Collapse",
+      "text": "Gears slip. Half-speed lurches, grains crushing.",
+      "length": "5m",
+      "glide": "20s",
+      "state": { "mood": { "channels": "both", "routing": "both", "loopMode": "tape", "wetMode": "slip" } },
+      "behaviors": [
+        { "type": "ramp", "target": "mood.clock", "from": 0.6, "to": 0.15, "over": "5m", "curve": "in", "label": "The clock grinds down" },
+        { "type": "pulse", "target": "blooper.modBOn", "every": 8, "length": 4, "chance": 0.8, "label": "Stepped speed lurches" },
+        { "type": "drift", "target": "blooper.modB", "min": 0.1, "max": 0.4, "speed": 0.5 },
+        { "type": "capture", "every": 8, "chance": 0.6 },
+        { "type": "loop", "mode": "mutate", "every": 16, "passBars": 4, "maxGenerations": 4, "use": "B", "modB": [0.1, 0.35] }
+      ]
+    },
+    {
+      "id": "ruins",
+      "title": "Ruins",
+      "text": "Rust and wind. Then the forge asks for a new riff.",
+      "length": "4m",
+      "glide": "30s",
+      "state": { "mood": { "wetMode": "reverb", "time": 0.95, "clock": 0.3, "mix": 0.55 }, "blooper": { "volume": 0.6 } },
+      "behaviors": [
+        { "type": "ramp", "target": "blooper.stability", "from": 0.2, "to": 0.6, "over": "4m" },
+        { "type": "breathe", "target": "blooper.layers", "min": 0.3, "max": 1, "period": "24 bars" }
+      ],
+      "onEnter": [ { "invite": "new-riff" } ]
+    }
+  ],
+  "forever": { "cycle": ["cathedral", "collapse", "ruins"], "mutate": 0.1 },
+  "invitations": [
+    { "id": "new-riff", "title": "Forge a new riff", "text": "Any slow power-chord riff in E minor, four bars. It replaces the ruins.", "music": { "chords": [ { "chord": "E5", "frets": "022xxx" }, { "chord": "C5", "frets": "x355xx" }, { "chord": "D5", "frets": "x577xx" }, { "chord": "B5", "frets": "x244xx" } ], "pattern": "pad" }, "record": { "bars": 4, "as": "replace" }, "cooldown": "10m", "timeout": "60s" }
+  ]
+}

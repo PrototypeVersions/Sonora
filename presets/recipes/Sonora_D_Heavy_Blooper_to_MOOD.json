@@ -1,0 +1,88 @@
+{
+  "name": "Sonora D Heavy",
+  "bpm": 80,
+  "blocks": [
+    {
+      "model": "Metal Gate",
+      "settings": {
+        "Threshold": -58,
+        "Attenuation": -80
+      }
+    },
+    {
+      "model": "EVH 5150 IIIS 6L6 Red",
+      "category": "halfstacks",
+      "settings": {
+        "Gain": 58,
+        "Volume": 50,
+        "Low": 55,
+        "Mid": 45,
+        "High": 55,
+        "Presence": 50,
+        "Resonance": 50,
+        "Cabinet": "Evh5150iii_4x12_Celestion_G12_EVH",
+        "Mic": "sm57",
+        "Mic Position": "capEdge",
+        "Mic Distance": "1inch",
+        "Mic Axis": "on_axis",
+        "High Cut": 11000,
+        "Low Cut": 90,
+        "Amp Level": 52,
+        "Noise Gate": "OFF",
+        "Cabinet2": "Evh5150iii_4x12_Celestion_G12_EVH",
+        "Mic 2": "r121",
+        "Mic 2 Position": "cap",
+        "Mic 2 Distance": "2inch",
+        "Mic 2 Axis": "on_axis",
+        "High Cut 2": 11000,
+        "Low Cut 2": 90,
+        "Enable Mic 2": "On",
+        "Pan 1": 50,
+        "Pan 2": 50,
+        "Blend": 35
+      }
+    },
+    {
+      "model": "FX Loop 4",
+      "settings": {
+        "Spillover": "On"
+      }
+    },
+    {
+      "model": "FX Loop 3",
+      "settings": {
+        "Spillover": "On"
+      }
+    },
+    {
+      "model": "Digital Delay",
+      "on": true,
+      "spillover": true,
+      "settings": {
+        "Time": 420,
+        "Tap Div": "1/4",
+        "Feedback": 20,
+        "Mix": 10,
+        "Tone": 45
+      }
+    },
+    {
+      "model": "Large Hall Reverb",
+      "on": true,
+      "spillover": true,
+      "settings": {
+        "Mix": 15,
+        "Pre-Delay": 30,
+        "Decay": 40,
+        "Damping": 45,
+        "Diffuse": 70,
+        "Hall Size": 70,
+        "High EQ": -2,
+        "Low EQ": -1,
+        "Mod": 30,
+        "Disperse": "On",
+        "Spillover": "On"
+      }
+    }
+  ]
+}

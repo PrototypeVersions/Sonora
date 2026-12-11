@@ -1,0 +1,71 @@
+{
+  "sonora": 1,
+  "title": "Neon Rain",
+  "subtitle": "A glitching, clock-synced electronic city built from muted strings",
+  "description": "Record a palm-muted sixteenth-note pulse and some chord stabs. The Blooper chops and steps them in time with Sonora's clock while the MOOD slices fragments to your dynamics. Think of rain on a neon sign: rhythmic, cold, glittering.",
+  "category": "jam",
+  "tags": ["electronic", "glitch", "rhythmic", "experimental"],
+  "palette": ["#0a0b1a", "#ff5fa2", "#4fd1ff", "#e7e3ff"],
+  "tempo": { "bpm": 118, "meter": 4 },
+  "key": "A",
+  "scale": "minor",
+  "rig": { "setup": "lab", "tmpPreset": "lab:B", "destructive": true },
+  "start": {
+    "mood": { "time": 0.35, "mix": 0.35, "length": 0.3, "modifyWet": 0.45, "clock": 0.5, "modifyLoop": 0.6, "wetMode": "delay", "routing": "in", "loopMode": "env", "channels": "wet" },
+    "blooper": { "volume": 0.82, "layers": 1, "repeats": 1, "stability": 0.05, "mode": "normal", "clockListen": true, "division": "eighth" },
+    "tmp": { "exp3": 0.25, "exp4": 0.35 }
+  },
+  "phases": [
+    {
+      "id": "wires",
+      "title": "Wires",
+      "kind": "gather",
+      "seeds": [
+        {
+          "title": "Muted pulse",
+          "text": "Palm-muted open A string in steady sixteenth notes, with a quick D-string 2nd-fret note at the end of each beat.",
+          "music": { "riff": [ { "string": 5, "fret": 0 }, { "string": 5, "fret": 0 }, { "string": 5, "fret": 0 }, { "string": 4, "fret": 2 } ], "step": 0.25, "feel": "Tight, machine-like, palm-muted." },
+          "record": { "bars": 2, "as": "new" }
+        },
+        {
+          "title": "Chord stabs",
+          "text": "Am7 then Fmaj7: one short stab per bar on beat 1.",
+          "music": { "chords": [ { "chord": "Am7", "frets": "x05555", "bars": 1 }, { "chord": "Fmaj7", "frets": "xx3210", "bars": 1 } ], "pattern": "pad", "rhythm": "One stab per bar." },
+          "record": { "bars": 2, "as": "overdub" }
+        }
+      ]
+    },
+    {
+      "id": "city",
+      "title": "The city",
+      "text": "Chopped, stepped, glittering.",
+      "length": "6m",
+      "state": { "mood": { "channels": "both" } },
+      "behaviors": [
+        { "type": "steps", "target": "blooper.modBSlot", "values": ["4", "5"], "every": 8, "order": "random" },
+        { "type": "pulse", "target": "blooper.modBOn", "every": 4, "length": 2, "chance": 0.6, "label": "Glitch bursts" },
+        { "type": "steps", "target": "blooper.modB", "values": [0.25, 0.75, 0.62, 0.38], "every": 4, "order": "random" },
+        { "type": "steps", "target": "blooper.division", "values": ["eighth", "sixteenth", "triplet"], "every": 16, "order": "random" },
+        { "type": "drift", "target": "mood.clock", "min": 0.3, "max": 0.7, "speed": 1.2 },
+        { "type": "breathe", "target": "tmp.exp4", "min": 0.2, "max": 0.55, "period": "8 bars" }
+      ],
+      "rules": [ { "when": "intensity > 0.6", "do": [ { "set": { "mood.modifyLoop": 0.85, "mood.mix": 0.55 }, "glide": "1s" } ], "cooldown": "20s" } ]
+    },
+    {
+      "id": "flood",
+      "title": "Flood",
+      "text": "Everything slows and drowns in reverb.",
+      "length": "3m",
+      "glide": "20s",
+      "state": { "mood": { "wetMode": "reverb", "time": 0.85, "loopMode": "stretch", "mix": 0.55 }, "tmp": { "exp3": 0.7, "exp4": 0.2 }, "blooper": { "modBOn": false } },
+      "behaviors": [
+        { "type": "pulse", "target": "blooper.modAOn", "every": 8, "length": 6, "chance": 0.8, "label": "Half-speed underwater" },
+        { "type": "drift", "target": "blooper.modA", "min": 0.2, "max": 0.35, "speed": 0.4 }
+      ]
+    }
+  ],
+  "forever": { "cycle": ["city", "flood"], "mutate": 0.15 },
+  "invitations": [
+    { "id": "lead", "title": "A neon lead", "text": "A short, repeating three-note figure high on the B string (frets 10, 12, 13).", "music": { "riff": [ { "string": 2, "fret": 10 }, { "string": 2, "fret": 13 }, { "string": 2, "fret": 12 } ], "step": 0.75 }, "record": { "bars": 2, "as": "overdub" }, "every": "8m" }
+  ]
+}

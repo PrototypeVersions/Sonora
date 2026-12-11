@@ -1,0 +1,74 @@
+{
+  "sonora": 1,
+  "title": "Meet the MOOD",
+  "subtitle": "A guided tour of every MOOD channel and mode, one sound at a time",
+  "description": "Ten minutes, eight stations. Sonora sets the MOOD for each idea, tells you what to play and what to listen for, and gently moves one knob so you can hear what it does. No recording needed; just play along.",
+  "category": "lesson",
+  "tags": ["lesson", "mood", "beginner", "learn"],
+  "palette": ["#1c1410", "#f0866a", "#f4c095", "#f6ebdc"],
+  "tempo": { "bpm": 80, "meter": 4 },
+  "key": "E",
+  "scale": "minor pentatonic",
+  "rig": { "setup": "lab", "tmpPreset": "lab:A", "destructive": false, "physical": [ { "device": "mood", "text": "All DIP switches off." } ] },
+  "start": {
+    "mood": { "time": 0.6, "mix": 0.5, "length": 0.5, "modifyWet": 0.5, "clock": 0.75, "modifyLoop": 0.5, "wetMode": "reverb", "routing": "in", "loopMode": "tape", "channels": "wet" },
+    "blooper": { "volume": 0.0 },
+    "tmp": { "exp3": 0.1, "exp4": 0.0 }
+  },
+  "phases": [
+    {
+      "id": "reverb", "title": "1 · Wet channel: Reverb", "length": "75s",
+      "text": "Play short chords and listen to the tail after you stop. Sonora slowly turns Time: a bigger room.",
+      "state": { "mood": { "wetMode": "reverb", "channels": "wet", "mix": 0.5 } },
+      "music": { "chords": [ { "chord": "Em7", "frets": "022030" }, { "chord": "Cmaj7", "frets": "x32000" } ] },
+      "behaviors": [ { "type": "breathe", "target": "mood.time", "min": 0.2, "max": 0.9, "period": "32 bars", "label": "Time: room size" } ]
+    },
+    {
+      "id": "delay", "title": "2 · Wet channel: Delay", "length": "75s",
+      "text": "Single notes with space between them. Modify sets how many repeats you hear.",
+      "state": { "mood": { "wetMode": "delay", "time": 0.45 } },
+      "music": { "scale": "E minor pentatonic", "position": 0 },
+      "behaviors": [ { "type": "breathe", "target": "mood.modifyWet", "min": 0.15, "max": 0.85, "period": "24 bars", "label": "Modify: repeats" } ]
+    },
+    {
+      "id": "slip", "title": "3 · Wet channel: Slip", "length": "75s",
+      "text": "Hold a chord and listen to it bend and warble. Time is the speed of the slip.",
+      "state": { "mood": { "wetMode": "slip", "modifyWet": 0.5 } },
+      "music": { "chords": [ { "chord": "Em9", "frets": "022002" } ] },
+      "behaviors": [ { "type": "breathe", "target": "mood.time", "min": 0.15, "max": 0.85, "period": "24 bars", "label": "Time: slip speed" } ]
+    },
+    {
+      "id": "tape", "title": "4 · Micro-looper: Tape", "length": "90s",
+      "text": "Play a short phrase. Every few bars Sonora catches the last moment as a micro-loop (or press the MOOD's right footswitch). Modify plays it faster, slower or backwards.",
+      "state": { "mood": { "channels": "both", "loopMode": "tape", "wetMode": "reverb", "routing": "in" } },
+      "music": { "riff": [ { "string": 1, "fret": 0 }, { "string": 2, "fret": 3 }, { "string": 2, "fret": 0 }, { "string": 3, "fret": 2 } ], "step": 0.5 },
+      "behaviors": [ { "type": "capture", "every": 8 }, { "type": "breathe", "target": "mood.modifyLoop", "min": 0.15, "max": 0.85, "period": "16 bars", "label": "Modify: tape speed" } ]
+    },
+    {
+      "id": "stretch", "title": "5 · Micro-looper: Stretch", "length": "75s",
+      "text": "Same idea, but the loop is stretched in time without changing pitch: a frozen moment.",
+      "state": { "mood": { "loopMode": "stretch" } },
+      "music": { "chords": [ { "chord": "Em7", "frets": "022030" } ] },
+      "behaviors": [ { "type": "capture", "every": 8 }, { "type": "breathe", "target": "mood.length", "min": 0.2, "max": 0.85, "period": "16 bars", "label": "Length" } ]
+    },
+    {
+      "id": "env", "title": "6 · Micro-looper: Env", "length": "75s",
+      "text": "Now the loop is sliced by your dynamics. Play loud and soft and hear it jump.",
+      "state": { "mood": { "loopMode": "env" } },
+      "music": { "scale": "E minor pentatonic", "position": 12 },
+      "behaviors": [ { "type": "capture", "every": 8 } ]
+    },
+    {
+      "id": "routing", "title": "7 · Routing: loop into the wet channel", "length": "75s",
+      "text": "The micro-loop now feeds the reverb, so fragments bloom into clouds.",
+      "state": { "mood": { "routing": "loop", "wetMode": "reverb", "time": 0.85, "loopMode": "stretch" } },
+      "behaviors": [ { "type": "capture", "every": 8 } ]
+    },
+    {
+      "id": "clock", "title": "8 · Clock: the secret knob", "length": "90s",
+      "text": "Clock sets the MOOD's sample rate. As Sonora lowers it, everything gets darker, longer and grainier.",
+      "state": { "mood": { "routing": "both", "loopMode": "tape" } },
+      "behaviors": [ { "type": "ramp", "target": "mood.clock", "from": 0.9, "to": 0.1, "over": "80s", "label": "Clock down" } ]
+    }
+  ]
+}

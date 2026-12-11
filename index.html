@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sonora</title>
+  <meta name="description" content="Sonora turns a guitarist's pedals into a living instrument: worlds that grow, age and renew your recordings.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%230b0d12'/%3E%3Cellipse cx='32' cy='34' rx='20' ry='12' fill='none' stroke='%237ad1c1' stroke-width='3'/%3E%3Cellipse cx='32' cy='34' rx='11' ry='6.5' fill='none' stroke='%23f0866a' stroke-width='3'/%3E%3Ccircle cx='32' cy='34' r='3' fill='%23f2e4c8'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/sonora.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#worlds" aria-label="Sonora home">
+      <svg viewBox="0 0 64 40" aria-hidden="true"><ellipse cx="32" cy="22" rx="28" ry="15" fill="none" stroke="#7ad1c1" stroke-width="2.5"/><ellipse cx="32" cy="22" rx="15" ry="8" fill="none" stroke="#f0866a" stroke-width="2.5"/><circle cx="32" cy="22" r="3.2" fill="#f2e4c8"/></svg>
+      <span>Sonora</span>
+    </a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#worlds">Worlds</a>
+      <a href="#play">Play</a>
+      <a href="#rig">Rig</a>
+      <a href="#studio">Studio</a>
+      <a href="#journal">Journal</a>
+    </nav>
+    <div class="topstatus" aria-label="Connection status">
+      <span class="chip-st" id="st-midi">MIDI…</span>
+      <span class="chip-st" id="st-tmp">TMP…</span>
+      <button class="chip-st" id="st-audio">Sound off</button>
+      <span class="chip-st" id="st-listen">Not listening</span>
+    </div>
+  </header>
+  <main>
+    <section class="view" id="view-worlds"></section>
+    <section class="view" id="view-play" hidden></section>
+    <section class="view" id="view-rig" hidden></section>
+    <section class="view" id="view-studio" hidden></section>
+    <section class="view" id="view-journal" hidden></section>
+  </main>
+  <div class="dropzone" aria-hidden="true"><div>Drop a world file to add it</div></div>
+  <noscript><p style="padding:2rem">Sonora needs JavaScript. Open it in Chrome or Edge.</p></noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

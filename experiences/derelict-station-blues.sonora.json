@@ -1,0 +1,71 @@
+{
+  "sonora": 1,
+  "title": "Derelict Station Blues",
+  "subtitle": "A haunted science-fiction soundtrack you can play slow blues over",
+  "description": "Record the hum of an abandoned space station and a cold, three-chord signal. Then improvise in A minor pentatonic while the station answers: the harder you play, the bigger the space; stop, and it echoes your last phrase back from the dark.",
+  "category": "jam",
+  "tags": ["blues", "sci-fi", "cinematic", "improvise", "responsive"],
+  "palette": ["#0b1418", "#e07a5f", "#6fb3b8", "#e9e4d4"],
+  "tempo": { "bpm": 76, "meter": 4 },
+  "key": "A",
+  "scale": "minor pentatonic",
+  "rig": { "setup": "lab", "tmpPreset": "lab:C", "destructive": true, "physical": [ { "device": "crybaby", "text": "Wah in reach: the solo phase cues slow sweeps." } ] },
+  "start": {
+    "mood": { "time": 0.7, "mix": 0.35, "length": 0.5, "modifyWet": 0.6, "clock": 0.55, "modifyLoop": 0.4, "wetMode": "reverb", "routing": "in", "loopMode": "tape", "channels": "wet" },
+    "blooper": { "volume": 0.72, "layers": 1, "repeats": 1, "stability": 0.18, "mode": "normal" },
+    "tmp": { "exp3": 0.5, "exp4": 0.25 }
+  },
+  "phases": [
+    {
+      "id": "hull",
+      "title": "The hull",
+      "text": "Record the station's hum and its signal.",
+      "kind": "gather",
+      "seeds": [
+        {
+          "title": "Hull hum",
+          "text": "Low open A, let it ring a long time, then two quiet A notes on the low E string (5th fret). Mute everything else with your fretting hand.",
+          "music": { "riff": [ { "string": 5, "fret": 0, "dur": 2 }, { "string": 6, "fret": 5, "dur": 1 }, { "string": 6, "fret": 5, "dur": 1 } ], "feel": "Dark and steady, like machinery behind a wall." },
+          "record": { "bars": 4, "as": "new" }
+        },
+        {
+          "title": "Cold signal",
+          "text": "Am7 for two bars, Dm7 for one, then the E7#9 'Hendrix chord' for one. Pick the chords slowly and let them ring.",
+          "music": { "chords": [ { "chord": "Am7", "frets": "x02010", "bars": 2 }, { "chord": "Dm7", "frets": "xx0211", "bars": 1 }, { "chord": "E7#9", "frets": "076780", "bars": 1 } ], "pattern": "arp" },
+          "record": { "bars": 4, "as": "overdub" }
+        },
+        {
+          "title": "Distant transmission",
+          "text": "Slow bends on the B string at the 8th fret (bend up a whole step), then a long C at the 8th fret of the high E string. Or anywhere that sounds lonely.",
+          "music": { "riff": [ { "string": 2, "fret": 8, "dur": 2 }, { "string": 2, "fret": 10, "dur": 2 }, { "string": 1, "fret": 8, "dur": 4 } ] },
+          "record": { "bars": 4, "as": "overdub" }
+        }
+      ]
+    },
+    {
+      "id": "blues",
+      "title": "Blues in the dark",
+      "text": "Improvise in A minor pentatonic. The station listens.",
+      "length": "endless",
+      "glide": "15s",
+      "state": { "mood": { "channels": "both", "routing": "both" } },
+      "music": { "scale": "A minor pentatonic", "position": 5 },
+      "behaviors": [
+        { "type": "follow", "target": "mood.mix", "feature": "intensity", "min": 0.25, "max": 0.7, "smooth": "2s", "label": "Space grows when you dig in" },
+        { "type": "follow", "target": "blooper.volume", "feature": "intensity", "min": 0.75, "max": 0.5, "smooth": "3s", "label": "The station steps back when you play" },
+        { "type": "drift", "target": "mood.time", "min": 0.5, "max": 0.85, "speed": 0.3 },
+        { "type": "breathe", "target": "blooper.layers", "min": 0.55, "max": 1, "period": "32 bars" },
+        { "type": "tide", "target": "blooper.stability", "min": 0.12, "max": 0.35, "period": "6m", "label": "The hull creaks" },
+        { "type": "wander", "targets": ["tmp.exp3", "tmp.exp4"], "region": { "tmp.exp3": [0.35, 0.7], "tmp.exp4": [0.1, 0.45] }, "every": "64 bars" }
+      ],
+      "rules": [
+        { "when": "silence > 3 and silence < 5 and listening", "do": [ { "mood": "capture" } ], "cooldown": "45s", "say": "The station echoes your last phrase." },
+        { "when": "density > 4", "do": [ { "set": { "tmp.exp4": 0.5 }, "glide": "2s" } ], "cooldown": "30s" },
+        { "when": "minutes > 12 and every(64)", "do": [ { "blooper": "mutate", "passBars": 4 } ], "cooldown": "4m" }
+      ]
+    }
+  ],
+  "invitations": [
+    { "id": "wah-cry", "title": "Make the station cry", "text": "Hold one high bent note and sweep the wah slowly from heel to toe over two bars.", "music": { "riff": [ { "string": 2, "fret": 10, "dur": 4 } ], "wah": "Slow sweep, heel to toe over two bars." }, "record": { "bars": 2, "as": "overdub" }, "every": "8m" }
+  ]
+}

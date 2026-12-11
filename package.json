@@ -1,0 +1,14 @@
+{
+  "name": "sonora",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sonora: a living instrument for guitar, Chase Bliss MOOD and Blooper, and Fender Tone Master Pro.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "validate": "node tools/validate-worlds.mjs",
+    "skill": "node tools/build-skill.mjs",
+    "serve": "python3 -m http.server 8000"
+  },
+  "engines": { "node": ">=20" }
+}

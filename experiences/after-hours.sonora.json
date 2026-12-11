@@ -1,0 +1,55 @@
+{
+  "sonora": 1,
+  "title": "After Hours",
+  "subtitle": "A small jazz trio that waits for you",
+  "description": "Record a ii-V-I comping loop in F and a walking bass line, then solo over your own trio. The room stays intimate and steady, with a little smoke in the reverb. It invites you to trade fours now and then.",
+  "category": "jam",
+  "tags": ["jazz", "improvise", "conventional", "warm"],
+  "palette": ["#16121c", "#e3b26b", "#9d8fd1", "#f2e7d5"],
+  "tempo": { "bpm": 100, "meter": 4 },
+  "key": "F",
+  "scale": "major",
+  "rig": { "setup": "lab", "tmpPreset": "lab:A", "destructive": false },
+  "start": {
+    "mood": { "time": 0.35, "mix": 0.2, "length": 0.4, "modifyWet": 0.35, "clock": 0.85, "modifyLoop": 0.5, "wetMode": "reverb", "routing": "in", "loopMode": "tape", "channels": "wet" },
+    "blooper": { "volume": 0.78, "layers": 1, "repeats": 1, "stability": 0.04, "mode": "normal" },
+    "tmp": { "exp3": 0.25, "exp4": 0.05 }
+  },
+  "phases": [
+    {
+      "id": "trio",
+      "title": "Set up the trio",
+      "kind": "gather",
+      "seeds": [
+        {
+          "title": "Comping",
+          "text": "Gm7, C7, Fmaj7, Dm7, one bar each. Short chords on beats 2 and 4 (the 'Freddie Green' feel).",
+          "music": { "chords": [ { "chord": "Gm7", "frets": "353333", "bars": 1 }, { "chord": "C7", "frets": "x32310", "bars": 1 }, { "chord": "Fmaj7", "frets": "xx3210", "bars": 1 }, { "chord": "Dm7", "frets": "xx0211", "bars": 1 } ], "pattern": "strum", "rhythm": "Short and crisp on 2 and 4." },
+          "record": { "bars": 4, "as": "new" }
+        },
+        {
+          "title": "Walking bass",
+          "text": "Four quarter notes per bar on the low strings, following the chords (numbers on the fretboard show the order).",
+          "music": { "riff": [ { "string": 6, "fret": 3 }, { "string": 5, "fret": 5 }, { "string": 4, "fret": 3 }, { "string": 5, "fret": 5 }, { "string": 5, "fret": 3 }, { "string": 6, "fret": 3 }, { "string": 5, "fret": 1 }, { "string": 6, "fret": 0 }, { "string": 6, "fret": 1 }, { "string": 5, "fret": 0 }, { "string": 5, "fret": 3 }, { "string": 4, "fret": 2 }, { "string": 5, "fret": 5 }, { "string": 5, "fret": 0 }, { "string": 4, "fret": 3 }, { "string": 6, "fret": 4 } ], "step": 1 },
+          "record": { "bars": 4, "as": "overdub" }
+        }
+      ]
+    },
+    {
+      "id": "club",
+      "title": "The club",
+      "text": "Solo over your trio. F major / D dorian.",
+      "length": "endless",
+      "state": { "mood": { "mix": 0.22 } },
+      "music": { "scale": "F major", "position": 5 },
+      "behaviors": [
+        { "type": "breathe", "target": "tmp.exp3", "min": 0.2, "max": 0.35, "period": "32 bars", "label": "Smoke in the room" },
+        { "type": "follow", "target": "mood.mix", "feature": "intensity", "min": 0.15, "max": 0.35, "smooth": "3s" }
+      ]
+    }
+  ],
+  "invitations": [
+    { "id": "fours", "title": "Trade fours", "text": "Play a four-bar phrase; the trio keeps it for a while. Try starting on the 3rd of each chord.", "music": { "scale": "F major", "position": 5 }, "record": { "bars": 4, "as": "overdub" }, "every": "6m" }
+  ],
+  "rules": [ { "when": "blooper.layers > 4", "do": [ { "blooper": "undo" } ], "cooldown": "2m", "say": "Keeping the trio small: your oldest phrase steps out." } ]
+}

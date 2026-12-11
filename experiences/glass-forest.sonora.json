@@ -1,0 +1,120 @@
+{
+  "sonora": 1,
+  "title": "Glass Forest",
+  "subtitle": "Plant three sounds and watch them grow into a forest that never stops changing",
+  "description": "You record a drone, four bell-like chords and a few high bird calls. The MOOD then wanders through your loop like wind through branches, the Blooper slowly peels layers away and brings them back, and once in a while the forest asks you for new birds. Leave it running for an hour: it moves through canopy, underbrush, night and dawn, and never quite repeats.",
+  "category": "landscape",
+  "tags": ["ambient", "evolving", "endless", "beginner-friendly"],
+  "palette": ["#0f2a33", "#f0a27a", "#7ad1c1", "#f3e6c8"],
+  "tempo": { "bpm": 68, "meter": 4 },
+  "key": "D",
+  "scale": "major pentatonic",
+  "rig": {
+    "setup": "lab",
+    "tmpPreset": "lab:B",
+    "destructive": true,
+    "physical": [
+      { "device": "mood", "text": "All DIP switches off. Sonora sets the knobs." },
+      { "device": "blooper", "text": "Default modifier banks in BLIP (1 smooth speed … 6 filter)." }
+    ]
+  },
+  "start": {
+    "mood": { "time": 0.62, "mix": 0.4, "length": 0.55, "modifyWet": 0.55, "clock": 0.75, "modifyLoop": 0.5, "wetMode": "reverb", "routing": "in", "loopMode": "stretch", "channels": "wet" },
+    "blooper": { "volume": 0.8, "layers": 1, "repeats": 1, "modA": 0.5, "stability": 0.08, "modB": 0.5, "mode": "normal", "modAOn": false, "modBOn": false },
+    "tmp": { "exp3": 0.45, "exp4": 0.15 }
+  },
+  "phases": [
+    {
+      "id": "planting",
+      "title": "Planting",
+      "text": "Record three seeds. Play softly; the forest makes them big.",
+      "kind": "gather",
+      "seeds": [
+        {
+          "title": "Root drone",
+          "text": "Let the open A and D strings ring together. Re-strike them gently at the start of each bar, and touch the 12th-fret harmonics on the D and G strings now and then.",
+          "music": { "riff": [ { "string": 5, "fret": 0 }, { "string": 4, "fret": 0 }, { "string": 4, "fret": 12, "harmonic": true }, { "string": 3, "fret": 12, "harmonic": true } ], "step": 2, "feel": "Slow, even, almost still." },
+          "record": { "bars": 4, "as": "new" }
+        },
+        {
+          "title": "Glass chords",
+          "text": "One chord per bar, picked slowly from the low string up like a music box: Dmaj7, G over D, Em7, Asus4.",
+          "music": { "chords": [ { "chord": "Dmaj7", "frets": "xx0222", "bars": 1 }, { "chord": "G/D", "frets": "xx0433", "bars": 1 }, { "chord": "Em7", "frets": "022030", "bars": 1 }, { "chord": "Asus4", "frets": "x02230", "bars": 1 } ], "pattern": "arp", "rhythm": "Eighth notes up and down, very light." },
+          "record": { "bars": 4, "as": "overdub" }
+        },
+        {
+          "title": "Birdsong",
+          "text": "High up the neck (frets 10 to 14), play a handful of short notes from D major pentatonic with long gaps between them. Fewer notes than you think.",
+          "music": { "scale": "D major pentatonic", "position": 10, "feel": "Sparse. Think of birds, not a solo." },
+          "record": { "bars": 4, "as": "overdub" }
+        }
+      ]
+    },
+    {
+      "id": "canopy",
+      "title": "Canopy",
+      "text": "Light through leaves. The MOOD drifts; layers come and go.",
+      "length": "6m",
+      "glide": "20s",
+      "state": { "mood": { "channels": "both", "routing": "both", "mix": 0.45 } },
+      "behaviors": [
+        { "type": "drift", "target": "mood.time", "min": 0.35, "max": 0.8, "speed": 0.4, "label": "Wind in the reverb" },
+        { "type": "drift", "target": "mood.clock", "min": 0.55, "max": 0.9, "speed": 0.25, "label": "Sunlight (clock)" },
+        { "type": "breathe", "target": "blooper.layers", "min": 0.5, "max": 1, "period": "48 bars", "shape": "breath", "label": "Layers come and go" },
+        { "type": "tide", "target": "mood.mix", "min": 0.3, "max": 0.62, "period": "5m", "label": "Tide of the MOOD" },
+        { "type": "capture", "every": 16, "chance": 0.6 },
+        { "type": "wander", "targets": ["tmp.exp3", "tmp.exp4"], "region": { "tmp.exp3": [0.3, 0.75], "tmp.exp4": [0.05, 0.35] }, "every": "48 bars", "label": "Air between the trees" }
+      ],
+      "rules": [
+        { "when": "intensity > 0.55", "do": [ { "set": { "mood.mix": 0.65 }, "glide": "3s" } ], "cooldown": "40s", "say": "You're playing out: the forest opens up." }
+      ]
+    },
+    {
+      "id": "underbrush",
+      "title": "Underbrush",
+      "text": "Echoes in the undergrowth. The loop slowly weathers.",
+      "length": "5m",
+      "glide": "25s",
+      "state": { "mood": { "wetMode": "delay", "loopMode": "env", "time": 0.45, "modifyWet": 0.45 } },
+      "behaviors": [
+        { "type": "loop", "mode": "mutate", "every": 16, "passBars": 4, "maxGenerations": 5, "use": "random", "modA": [0.3, 0.7], "modB": [0.25, 0.75], "repeats": 0.9 },
+        { "type": "ramp", "target": "blooper.stability", "from": 0.08, "to": 0.32, "over": "5m", "label": "Moss on the tape" },
+        { "type": "drift", "target": "mood.modifyLoop", "min": 0.3, "max": 0.75, "speed": 0.5 },
+        { "type": "breathe", "target": "mood.modifyWet", "min": 0.3, "max": 0.6, "period": "24 bars" }
+      ]
+    },
+    {
+      "id": "night",
+      "title": "Night",
+      "text": "Darker, slower, closer. Owls instead of birds.",
+      "length": "6m",
+      "glide": "40s",
+      "state": { "mood": { "wetMode": "reverb", "loopMode": "tape", "clock": 0.4, "time": 0.85, "modifyWet": 0.7 }, "blooper": { "volume": 0.65 }, "tmp": { "exp3": 0.7 } },
+      "behaviors": [
+        { "type": "drift", "target": "mood.clock", "min": 0.22, "max": 0.5, "speed": 0.3, "label": "Moonlight (clock)" },
+        { "type": "pulse", "target": "blooper.modBOn", "every": 24, "length": 4, "chance": 0.5, "label": "A dark filter passes" },
+        { "type": "tide", "target": "blooper.volume", "min": 0.5, "max": 0.78, "period": "4m" },
+        { "type": "drift", "target": "mood.modifyLoop", "min": 0.15, "max": 0.45, "speed": 0.3, "label": "Slow, reversed fragments" }
+      ]
+    },
+    {
+      "id": "dawn",
+      "title": "Dawn",
+      "text": "The original seeds return, washed clean.",
+      "length": "4m",
+      "glide": "30s",
+      "onEnter": [ { "blooper": "renew" } ],
+      "state": { "mood": { "clock": 0.85, "time": 0.6, "wetMode": "reverb", "loopMode": "stretch", "mix": 0.5 }, "blooper": { "volume": 0.82, "stability": 0.06, "layers": 1 }, "tmp": { "exp3": 0.4 } },
+      "behaviors": [
+        { "type": "breathe", "target": "mood.length", "min": 0.35, "max": 0.75, "period": "32 bars" },
+        { "type": "drift", "target": "mood.time", "min": 0.45, "max": 0.75, "speed": 0.3 }
+      ]
+    }
+  ],
+  "forever": { "cycle": ["canopy", "underbrush", "night", "dawn"], "shuffle": false, "mutate": 0.12 },
+  "invitations": [
+    { "id": "new-birds", "title": "New birds", "text": "Add a few new high notes (frets 10 to 14, D major pentatonic). They'll join the loop.", "music": { "scale": "D major pentatonic", "position": 10 }, "record": { "bars": 4, "as": "overdub" }, "every": "9m" },
+    { "id": "low-roots", "title": "Deeper roots", "text": "Play the open D string once per bar, letting it ring the whole bar.", "music": { "riff": [ { "string": 4, "fret": 0 } ], "step": 4 }, "record": { "bars": 4, "as": "overdub" }, "when": "phase == 'night' and phaseMinutes > 2", "cooldown": "20m" }
+  ],
+  "homeostat": { "floor": 0.2, "ceiling": 0.85 }
+}

@@ -1,0 +1,55 @@
+{
+  "sonora": 1,
+  "title": "Silence Garden",
+  "subtitle": "It grows while you rest and listens when you play",
+  "description": "A garden that answers your silence. Play, and it steps back to make room. Stop, and it blooms: the MOOD gets wetter and longer the longer you rest. Needs listening on (Rig → Listen to your Tone Master Pro).",
+  "category": "landscape",
+  "tags": ["responsive", "minimal", "ambient", "meditative"],
+  "palette": ["#0d1a14", "#c9e4a6", "#7ad1c1", "#f1ecd8"],
+  "tempo": { "bpm": 60, "meter": 4 },
+  "key": "E",
+  "scale": "lydian",
+  "rig": { "setup": "lab", "tmpPreset": "lab:B", "destructive": false },
+  "start": {
+    "mood": { "time": 0.7, "mix": 0.4, "length": 0.6, "modifyWet": 0.6, "clock": 0.7, "modifyLoop": 0.5, "wetMode": "reverb", "routing": "both", "loopMode": "stretch", "channels": "both" },
+    "blooper": { "volume": 0.75, "layers": 1, "repeats": 1, "stability": 0.05 },
+    "tmp": { "exp3": 0.5, "exp4": 0.1 }
+  },
+  "phases": [
+    {
+      "id": "sow",
+      "title": "Sow",
+      "kind": "gather",
+      "seeds": [
+        {
+          "title": "Four bells",
+          "text": "12th-fret harmonics on the low E and A strings, then 7th-fret harmonics on the D and G strings. One every two beats. Nothing else.",
+          "music": { "riff": [ { "string": 6, "fret": 12, "harmonic": true }, { "string": 5, "fret": 12, "harmonic": true }, { "string": 4, "fret": 7, "harmonic": true }, { "string": 3, "fret": 7, "harmonic": true } ], "step": 2 },
+          "record": { "bars": 4, "as": "new" }
+        }
+      ]
+    },
+    {
+      "id": "garden",
+      "title": "The garden",
+      "text": "Rest and it blooms. Play and it listens.",
+      "length": "endless",
+      "music": { "scale": "E lydian", "position": 7 },
+      "behaviors": [
+        { "type": "follow", "target": "mood.mix", "feature": "silence", "min": 0.25, "max": 0.8, "scale": 20, "smooth": "4s", "label": "Blooms in your silence" },
+        { "type": "follow", "target": "mood.time", "feature": "silence", "min": 0.45, "max": 0.95, "scale": 30, "smooth": "6s" },
+        { "type": "follow", "target": "blooper.volume", "feature": "intensity", "min": 0.8, "max": 0.35, "smooth": "1.5s", "label": "Makes room when you play" },
+        { "type": "follow", "target": "mood.clock", "feature": "brightness", "min": 0.45, "max": 0.9, "smooth": "3s", "label": "Brighter playing, brighter garden" },
+        { "type": "breathe", "target": "mood.length", "min": 0.4, "max": 0.8, "period": "40 bars" }
+      ],
+      "rules": [
+        { "when": "silence > 25", "do": [ { "mood": "capture" } ], "cooldown": "90s", "say": "A new bloom from the silence." },
+        { "when": "stagnation > 0.7 and minutes > 6", "do": [ { "invite": "any" } ], "cooldown": "6m" }
+      ]
+    }
+  ],
+  "invitations": [
+    { "id": "one-note", "title": "One note", "text": "Play a single note from E lydian, high on the neck. Let it fade completely.", "music": { "scale": "E lydian", "position": 9 }, "record": { "bars": 4, "as": "overdub" }, "every": "12m" }
+  ],
+  "homeostat": { "floor": 0.12, "ceiling": 0.8 }
+}
