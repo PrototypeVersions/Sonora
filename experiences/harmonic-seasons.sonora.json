@@ -1,0 +1,85 @@
+{
+  "sonora": 1,
+  "title": "Harmonic Seasons",
+  "subtitle": "Four seeds, one turning year",
+  "description": "You record four short seeds into the living tape. Then the year turns through D dorian, one chord every eight bars. In each season the fragments that belong to that chord come forward and the others sleep, so the same few seconds of your playing keep making new music. Fender only; no pedals needed.",
+  "category": "journey",
+  "tags": ["living tape", "fender only", "harmony", "evolving", "dorian"],
+  "palette": ["#0e1214", "#e3b867", "#8bc6d6", "#f2e8d5"],
+  "tempo": { "bpm": 76, "meter": 4 },
+  "key": "D",
+  "scale": "dorian",
+  "rig": {
+    "setup": "any",
+    "looper": "tape",
+    "physical": [ { "device": "tmp", "text": "A warm clean preset. Listening set to the Tone Master Pro." } ]
+  },
+  "tape": {
+    "fresh": true,
+    "key": "D",
+    "mode": "minor",
+    "capacity": 5,
+    "harvest": "manual",
+    "seasons": { "every": "8 bars", "progression": ["i", "IV", "i", "VII", "i", "IV", "v", "VII"] },
+    "transforms": { "reverse": 1, "octaveDown": 1.2, "stretch": 1.5, "smear": 1.2, "slice": 1 },
+    "bed": "pad",
+    "lifespan": "150s",
+    "maturity": "40s"
+  },
+  "start": { "tape": { "level": 0.75, "bed": 0.18, "density": 0.45, "mutation": 0.35, "space": 0.4, "tilt": 0.6, "duck": 0.5, "harvest": false } },
+  "phases": [
+    {
+      "id": "seeds",
+      "title": "Sowing",
+      "kind": "gather",
+      "seeds": [
+        { "title": "Root", "text": "Open D string, then the A string, each ringing for two beats. Gentle, even.", "music": { "riff": [ { "string": 4, "fret": 0 }, { "string": 5, "fret": 0 } ], "step": 2 }, "record": { "bars": 2 } },
+        { "title": "Colour", "text": "Slow arpeggios: two bars of Dm9, two bars of G/D. Let every note ring.", "music": { "chords": [ { "chord": "Dm9", "frets": "xx0210", "bars": 2 }, { "chord": "G/D", "frets": "xx0433", "bars": 2 } ], "pattern": "arp" }, "record": { "bars": 4 } },
+        { "title": "Song", "text": "A simple melody in D dorian around the 10th fret. Few notes, lots of space.", "music": { "scale": "D dorian", "position": 10 }, "record": { "bars": 4 } },
+        { "title": "Air", "text": "Harmonics at the 12th fret on the D, G and B strings, one every beat.", "music": { "riff": [ { "string": 4, "fret": 12, "harmonic": true }, { "string": 3, "fret": 12, "harmonic": true }, { "string": 2, "fret": 12, "harmonic": true } ], "step": 1 }, "record": { "bars": 2 } }
+      ]
+    },
+    {
+      "id": "spring",
+      "title": "Spring",
+      "text": "Sparse and bright. The seeds wake one by one.",
+      "length": "4m",
+      "tape": { "capacity": 3 },
+      "state": { "tape": { "tilt": 0.75, "density": 0.4, "mutation": 0.25 } },
+      "behaviors": [ { "type": "breathe", "target": "tape.bed", "min": 0.1, "max": 0.22, "period": "32 bars" } ]
+    },
+    {
+      "id": "summer",
+      "title": "Summer",
+      "text": "Full and warm. Strong voices have offspring.",
+      "length": "6m",
+      "tape": { "capacity": 6 },
+      "glide": "30s",
+      "state": { "tape": { "density": 0.85, "mutation": 0.7, "space": 0.5 } },
+      "behaviors": [ { "type": "drift", "target": "tape.tilt", "min": 0.5, "max": 0.8, "speed": 0.3 } ]
+    },
+    {
+      "id": "autumn",
+      "title": "Autumn",
+      "text": "Darker, slower. Stretched and reversed memories take over.",
+      "length": "5m",
+      "tape": { "capacity": 5, "transforms": { "reverse": 2, "stretch": 2.5, "smear": 2, "octaveUp": 0 } },
+      "glide": "40s",
+      "state": { "tape": { "tilt": 0.4, "density": 0.6, "mutation": 0.6, "space": 0.65 } }
+    },
+    {
+      "id": "winter",
+      "title": "Winter",
+      "text": "Almost still. A drone and a few voices under snow.",
+      "length": "4m",
+      "tape": { "capacity": 2, "bed": "drone" },
+      "glide": "45s",
+      "state": { "tape": { "tilt": 0.3, "density": 0.2, "mutation": 0.15, "bed": 0.3, "space": 0.75 } }
+    }
+  ],
+  "forever": { "cycle": ["spring", "summer", "autumn", "winter"], "mutate": 0.1 },
+  "invitations": [
+    { "title": "A new song", "text": "Spring is a good time for a new melody. Play four bars in D dorian; it joins the garden.", "music": { "scale": "D dorian", "position": 5 }, "record": { "bars": 4 }, "phase": "spring", "every": "3m", "cooldown": "15m" }
+  ],
+  "homeostat": { "floor": 0.1, "ceiling": 0.88, "quiet": [{ "tape": "bloom" }], "loud": [{ "tape": "thin" }] }
+}

@@ -20,13 +20,19 @@ const LAYOUT = {
   },
   tmp: {
     title: 'Tone Master Pro',
-    knobs: [['exp3', 'exp4']],
+    knobs: [['exp1', 'exp2'], ['exp3', 'exp4']],
     switches: [],
-    extra: ['scene'],
+    extra: ['fs1', 'fs2', 'fs3', 'fs4', 'fs5', 'fs6', 'fs7', 'fs8', 'scene'],
+  },
+  tape: {
+    title: 'Tape',
+    knobs: [['level', 'bed', 'space', 'tilt'], ['density', 'mutation', 'duck']],
+    switches: [],
+    extra: ['harvest'],
   },
 };
 
-const SHORT = { modifyWet: 'Modify', modifyLoop: 'Modify', exp3: 'Exp 3', exp4: 'Exp 4', modASlot: 'Mod A', modBSlot: 'Mod B', wetMode: 'Wet', loopMode: 'Loop' };
+const SHORT = { harvest: 'Harvest', duck: 'Room', modifyWet: 'Modify', modifyLoop: 'Modify', exp1: 'Exp 1', exp2: 'Exp 2', exp3: 'Exp 3', exp4: 'Exp 4', fs1: 'FS 1', fs2: 'FS 2', fs3: 'FS 3', fs4: 'FS 4', fs5: 'FS 5', fs6: 'FS 6', fs7: 'FS 7', fs8: 'FS 8', modASlot: 'Mod A', modBSlot: 'Mod B', wetMode: 'Wet', loopMode: 'Loop' };
 
 function knobSVG(path, label, colour) {
   return `
@@ -68,7 +74,7 @@ export function pedalHTML(deviceId, { compact = false } = {}) {
   }).join('');
   const extra = lay.extra.map((id) => {
     const s = spec(id);
-    if (s.kind === 'toggle') return `<button class="pill-toggle" data-path="${deviceId}.${id}">${esc(s.label)}</button>`;
+    if (s.kind === 'toggle') return `<button class="pill-toggle" data-path="${deviceId}.${id}" title="${esc(s.hint ?? s.label)}">${esc(SHORT[id] ?? s.label)}</button>`;
     return `<label class="mini-select">${esc(s.label)}${s.verified === 'guess' ? '<sup>?</sup>' : ''}<select data-path="${deviceId}.${id}">${s.options.map((o) => `<option value="${esc(o.id)}">${esc(o.label)}</option>`).join('')}</select></label>`;
   }).join('');
   const transport = deviceId === 'blooper' ? `
@@ -78,7 +84,7 @@ export function pedalHTML(deviceId, { compact = false } = {}) {
     </div>` : '';
   return `
   <section class="pedal pedal-${deviceId}${compact ? ' compact' : ''}" data-device="${deviceId}" style="--accent:${prof.colour}">
-    <header><h3>${esc(lay.title)}</h3><span class="ch" title="MIDI channel">ch <b data-ch="${deviceId}"></b></span></header>
+    <header><h3>${esc(lay.title)}</h3>${prof.port ? `<span class="ch" title="MIDI channel">ch <b data-ch="${deviceId}"></b></span>` : '<span class="ch">in Sonora</span>'}</header>
     ${knobs}
     ${sw ? `<div class="switches">${sw}</div>` : ''}
     ${extra ? `<div class="extras">${extra}</div>` : ''}

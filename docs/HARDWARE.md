@@ -4,7 +4,23 @@ Sonora drives real gear, so every fact about that gear is labelled.
 
 - **Verified (doc)**: stated in manufacturer documentation or release notes.
 - **Verified (source)**: taken from an open-source editor known to work with the pedal.
+- **Verified (hardware)**: tested on the owner's own unit (date given).
 - **Assumed**: our best reading. Confirm it with **Rig → Hardware Lab** and the result is saved and used.
+
+## Tested on the owner's rig (December 2026)
+
+| Fact | Result |
+| --- | --- |
+| Tone Master Pro Web MIDI port | Chrome lists **“Tone Master Pro Control”** and a separate DAW port. Sonora uses Control and never auto-picks a port named DAW. Receive channel 1, Receive PC/CC = USB, Omni. |
+| TMP preset recall | CC 0 = floor((n−1)/128), then PC (n−1) mod 128 → preset n. Works. |
+| TMP expression | CC 1, 2, 3, 4 (0-127) all move their assignments, including continuous automation from the browser. |
+| TMP footswitches (eight-effects mode) | FS 1-8 = CC 21, 22, 23, 24, 26, 27, 28, 29; 127 = on, 0 = off. |
+| Expression assignments written into a generated `.preset` | A generated preset with an added MIDI Exp 1 → reverb decay assignment imported through Pro Control and worked. Sonora's lab presets now carry their assignments (see [LAB_PRESETS.md](LAB_PRESETS.md)). |
+| TMP USB audio in Chrome | Captures fine; recording several layers works. The guitar came in quieter than synthesized backing, so the living tape normalizes every phrase. Playback follows the Mac's output, so check for feedback (Hardware Lab → “Living tape: no feedback loop”). |
+| Blooper over USB | Firmware updates through BLIP work, but **performance MIDI over USB (volume, stop) did not**. Sonora only controls the Blooper over TRS MIDI from the MIDIbox. |
+| Not yet tested | Chase Bliss TRS MIDI (MIDIbox, C2MIDI Pro and cables still on the way); the TMP's built-in looper by MIDI; what each `ftsw` field in a preset file means. |
+
+USB detection is not evidence that performance MIDI works (the Blooper shows up over USB but ignores it), and the last value Sonora sent is not proof of a device's state.
 
 Last researched: December 2026.
 
@@ -15,7 +31,7 @@ Last researched: December 2026.
 | Chase Bliss MOOD MkI (orange) | Granular micro-looper and wet channel; makes fragments and atmosphere | MIDI over TRS from the Chase Bliss MIDIbox (receive only) |
 | Chase Bliss Blooper | The long-term memory: loops that are recorded, mutated, rotated and renewed | MIDI over TRS from the MIDIbox (receive only); USB is for BLIP |
 | Fender Tone Master Pro | Amp, cab and effects; hosts the MOOD (FX Loop 3) and Blooper (FX Loop 4); audio interface | USB MIDI and USB audio, one USB-C cable |
-| Yamaha THR30II | Speaker (AUX input) or a simple amp in the Desk rig | No MIDI in Sonora (see below) |
+| Yamaha THR30II | Optional: speaker (AUX input) or a simple amp in the Desk rig. The owner mostly uses headphones. | No MIDI in Sonora (see below) |
 | Dunlop Cry Baby GCB95 | Played by you; worlds can cue it | Not controllable |
 | CME C2MIDI Pro | USB-C to 5-pin MIDI from the Mac | Class compliant, no driver |
 | Chase Bliss MIDIbox | 5-pin MIDI → ring-active TRS for both Chase Bliss pedals | Needs its own power |
@@ -43,7 +59,7 @@ Which order the pedals sit in is chosen per preset in the Tone Master Pro (see [
 - **MOOD:** stays on MIDI channel 2 (the default).
 - **Blooper:** move to **channel 3** so it differs from the MOOD: hold both footswitches while powering on, release, then send a Program Change on channel 3 (Hardware Lab has a button for this).
 - **Tone Master Pro:** firmware 1.7.53 or later (MIDI over USB). In Settings → I/O → MIDI: MIDI over USB on, receive channel 1 (or Omni), Receive MIDI preset change on. Optional: MIDI Clock Receive on (then the tap footswitch follows Sonora).
-- **Lab presets:** install and assign MIDI Exp 3 / Exp 4 (see [LAB_PRESETS.md](LAB_PRESETS.md)).
+- **Lab presets:** install them once (see [LAB_PRESETS.md](LAB_PRESETS.md)); their expression assignments are already inside.
 
 ## Chase Bliss MOOD MkI
 
@@ -74,7 +90,7 @@ Because the MOOD can't follow clock, Sonora sets its Time knob directly and, whe
 | Recall loop slot | PC 0-15 = slots 1-16 | Verified (doc) |
 | Save loop slot by MIDI | Manual describes holding the right footswitch while a PC arrives | **Assumed to need a physical press.** Hardware Lab tries two MIDI methods (CC 8 Hold + PC; Save toggle + PC). If neither works, Sonora asks you to save by hand and waits. |
 | Record closes with Play | Sonora presses Record (CC 1) to start and Play (CC 2) to close the loop | **Assumed** → Hardware Lab “Recording by MIDI” |
-| USB | BLIP uses Chrome's Web MIDI for firmware, modifier banks and WAV export | Verified ([BLIP](https://blip.chasebliss.com)); ordinary CC control over USB is untested and not used |
+| USB | BLIP uses Chrome's Web MIDI for firmware, modifier banks and WAV export | Verified ([BLIP](https://blip.chasebliss.com)); **performance CCs over USB do not work** (hardware, Dec 2026), so Sonora never sends them there |
 
 Modifier slots 1-6 are whatever you load in BLIP. Sonora's worlds assume the common defaults: A = 1 smooth speed, 2 dropper, 3 trimmer; B = 4 stepped speed, 5 scrambler, 6 filter.
 
@@ -83,13 +99,16 @@ Modifier slots 1-6 are whatever you load in BLIP. Sonora's worlds assume the com
 | Function | MIDI | Status |
 | --- | --- | --- |
 | MIDI over USB (send and receive) | Settings → I/O → MIDI | Verified (doc, firmware 1.7.53, [release notes](https://support.fender.com/hc/en-us/articles/46768129660315-Fender-Tone-Master-Pro-Firmware-and-Pro-Control-App-Updates)) |
-| Preset recall | CC 0 bank (0-3) then PC 0-127 → presets 1-504 | Verified (doc: owner's manual MIDI chart) |
-| Expression 1-4 | CC 1, 2 (pedals 1, 2), CC 3, 4 (MIDI expression 3, 4) | Verified (doc) |
-| Scenes / footswitches | CC 30 values 0-7 | Verified (doc, 1.7.53) |
+| Preset recall | CC 0 bank (0-3) then PC 0-127 → presets 1-504 | Verified (doc and hardware) |
+| Expression assignments inside a preset file | `exp.exp1`, `exp.exp2`, `exp.midiExp1`, `exp.midiExp2` lists; stored units (mix and decay 0-1) | Verified (hardware): written by `tools/tmp_preset.py` |
+| Built-in looper by MIDI | — | Not tested; Sonora doesn't use it |
+| Expression 1-4 | CC 1, 2 (pedals 1, 2), CC 3, 4 (MIDI expression 3, 4) | Verified (hardware) |
+| Footswitches 1-8 (eight-effects mode) | CC 21, 22, 23, 24, 26, 27, 28, 29 (127 on, 0 off) | Verified (hardware) |
+| Scenes | CC 30 values 0-7 | Verified (doc, 1.7.53) |
 | Next / previous song | CC 69 / 70 | Verified (doc) |
 | MIDI clock receive | Yes | Verified (doc); sending clock unverified (not needed) |
 | Install a new preset from the computer | Only by dragging into Pro Control | Verified (no public protocol). Sonora works around it with lab presets you install once. |
-| USB audio | 4 in / 4 out | Verified (doc). Which channels carry dry vs processed signal is **assumed** (Sonora listens to channels 1-2). |
+| USB audio | 4 in / 4 out | Verified (doc); capture in Chrome verified (hardware). Which channels carry dry vs processed signal is **assumed** (Sonora listens to channels 1-2, the processed sound, which is what the living tape records). |
 
 ## Yamaha THR30II
 
@@ -99,7 +118,7 @@ No official MIDI. Yamaha's own remote uses SysEx that has been reverse-engineere
 
 - DIP switches on both pedals (worlds list them under “Before you start”).
 - Choosing Blooper modifier banks in BLIP.
-- Installing lab presets in Pro Control and making their Exp 3 / Exp 4 assignments.
+- Installing lab presets in Pro Control (drag and drop).
 - Possibly saving Blooper loops (until Hardware Lab shows a MIDI method works).
 - Playing the wah.
 
@@ -115,8 +134,9 @@ Run these once with everything connected. Each result is saved and changes Sonor
 6. Saving loops by MIDI (method A, B or manual).
 7. A fresh MOOD micro-loop by MIDI.
 8. Tone Master Pro preset recall (lab:A).
-9. Tone Master Pro Exp 3 and Exp 4.
-10. Tone Master Pro follows Sonora's tempo (optional).
+9. Tone Master Pro Exp 1-4 (pre-assigned in the lab presets) and footswitches 1-8.
+10. Living tape: no feedback loop (needs listening set to the Tone Master Pro).
+11. Tone Master Pro follows Sonora's tempo (optional).
 
 Then: Rig → Listen to → the Tone Master Pro's USB input, and confirm the meter moves when you play.
 

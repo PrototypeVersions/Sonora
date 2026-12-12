@@ -35,6 +35,7 @@ The validator (`js/engine/experience.js`) is the reference implementation; `sche
 - `setup`: `lab` (Tone Master Pro hub), `desk` (no Fender), `headphones`, `any`.
 - `tmpPreset`: `"lab:A"`…`"lab:E"` or a preset number 1-504. Phases can override it.
 - `destructive`: `false` stops the world from erasing or replacing Blooper loops. Default `true`; the library marks such worlds “rewrites loops”.
+- `looper`: `"blooper"` (default) or `"tape"`. Where seeds and invitations are recorded. With `"tape"` they go into Sonora's [living tape](#living-tape) and nothing on the pedals is erased, so a world can run on the Tone Master Pro alone.
 - `physical`: things only the player can set; shown under “Before you start”.
 
 ## Device state
@@ -150,6 +151,7 @@ Unknown names evaluate to 0, so a typo can't crash a world (the validator still 
 | blooper | `{ "blooper": "record", "bars": 4, "as": "new", "slot": 3 }`; also `play` `overdub` `stop` `undo` `redo` `erase` `recall` (`slot`) `save` `mutate` `renew` `resample` |
 | mood | `{ "mood": "capture" }`, `{ "mood": "preset", "preset": 5 }` |
 | tmp | `{ "tmp": { "preset": "lab:C" } }`, `{ "tmp": { "scene": 2 } }` |
+| tape | `{ "tape": "record", "bars": 4 }`; also `keep` (the phrase just played), `bloom` (bring a voice forward), `thin` (let the weakest fade), `rebirth` (offspring from the strongest), `clear` |
 | phase | `{ "phase": "next" }`, `{ "phase": "night" }` (on the next bar) |
 | invite | `{ "invite": "new-birds" }`, `{ "invite": "any" }` |
 | message | `{ "message": "Pick up the guitar." }` |
@@ -168,6 +170,43 @@ Unknown names evaluate to 0, so a typo can't crash a world (the validator still 
 ```
 
 Shown as a card with a fretboard; the player accepts (count-in, recorded on the bar) or passes. `every` counts from the world's start or the last time it was shown.
+
+## Living tape
+
+Sonora's own looper, built from the player's phrases. It listens all the time to what Sonora listens to (the Tone Master Pro's USB audio, or the simulator) and keeps the last four minutes, so the player can press **K** to keep something after playing it. With `harvest: "auto"` it also cuts the most loopable part out of every phrase that ends in a breath of silence and plants it in the *garden*.
+
+Each fragment can become a *voice*. Voices sprout quietly, flourish while they suit the current **season** (a chord in the key), wither when they don't or when they have lived long enough, and, once mature, have **offspring**: transformed copies baked into new fragments (reversed, an octave down or up, stretched, smeared into a cloud, sliced), each a generation further from the original. Seasons move through a progression, so different fragments come forward at different times and the whole stays in harmony with no one choosing what plays. A soft **bed** can follow the season's chord.
+
+```json
+"tape": {
+  "fresh": true,
+  "key": "auto",
+  "capacity": 6,
+  "harvest": "auto",
+  "seasons": { "every": "16 bars", "progression": ["i", "VI", "III", "VII"] },
+  "transforms": { "reverse": 1, "octaveDown": 1, "stretch": 1.5, "smear": 1, "slice": 0.8, "octaveUp": 0.3 },
+  "bed": "pad",
+  "lifespan": "3m",
+  "maturity": "45s"
+}
+```
+
+| Field | Meaning (default) |
+| --- | --- |
+| `fresh` | Empty the garden when the world starts (`false`: the garden carries over between worlds in a session) |
+| `key`, `mode` | `"auto"` listens for the key; or a note name with `mode` `major`/`minor`. Without a tape `key`, the world's `key`/`scale` is used |
+| `capacity` | Most voices alive at once, 1-10 (6). `tape.density` chooses how many of those are alive |
+| `harvest` | `"auto"` plants every loopable phrase; `"manual"` only seeds, invitations, `tape` actions and the K key |
+| `minScore` | How loopable a phrase must be to be planted, 0-1 (0.45) |
+| `seasons.every` | How long each chord lasts (16 bars) |
+| `seasons.progression` | `"drift"` (wander through the key's chords, returning home often) or a list of Roman numerals in the key (`"i"`, `"IV"`, `"VII"`) or chord names (`"Am"`, `"Fmaj7"`) |
+| `transforms` | Relative weights for offspring types; 0 disables one |
+| `bed` | `"pad"`, `"drone"` (root and fifth) or `"off"` |
+| `lifespan`, `maturity` | When voices begin to tire (150 s) and when they can have offspring (40 s) |
+
+Phases may override any field with their own `"tape"` object (for example a sparse winter with `"capacity": 2`). The tape's settings (`tape.level`, `tape.bed`, `tape.density`, `tape.mutation`, `tape.space`, `tape.tilt`, `tape.duck`, `tape.harvest`) are automated like any knob, and conditions can read `tape.voices`, `tape.fragments`, `tape.generation` and `tape.activity`. A seed or invitation can choose its looper with `"record": { "bars": 4, "into": "tape" }`. Tape fragments are kept up to 30 s.
+
+The tape is silent unless the running world uses it (has a `tape` object or `rig.looper: "tape"`) or the player wakes it in the garden panel. It is still listening, so K always works.
 
 ## Forever
 

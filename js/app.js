@@ -8,6 +8,7 @@ import { createTicker, keepAwake } from './core/ticker.js';
 import { Listener } from './core/listen.js';
 import { Conductor } from './engine/conductor.js';
 import { SimRig } from './sim/sim.js';
+import { LivingTape } from './tape/tape.js';
 import { store } from './store.js';
 import { loadLabSlots } from './devices/labpresets.js';
 import { isLabPresetKey } from './engine/experience.js';
@@ -28,9 +29,11 @@ const rig = new Rig({ send });
 const conductor = new Conductor({ rig, transport, metrics, labPresets: loadLabSlots });
 const sim = new SimRig({ rig, transport });
 const listener = new Listener(metrics);
+const tape = new LivingTape({ rig, transport, metrics });
+conductor.tape = tape;
 
 export const app = {
-  midi, transport, rig, conductor, sim, listener, metrics,
+  midi, transport, rig, conductor, sim, listener, metrics, tape,
   settings: store.settings(),
   current: null, // world entry being played
   session: null, // journal entry for the running world
@@ -55,6 +58,7 @@ export const app = {
   async ensureAudio() {
     try {
       await sim.init();
+      await this.initTape();
       this.applySettings();
       if (this.settings.listen && listener.mode === 'off') await this.startListening();
       return true;
@@ -63,6 +67,35 @@ export const app = {
       toast(`Audio couldn't start: ${e.message}`, 'error');
       return false;
     }
+  },
+
+  /** Start the living tape on the shared audio context (once). */
+  async initTape() {
+    if (tape.ready) return;
+    await tape.init(sim.ctx);
+    if (this.settings.tapeLatencyMs != null) tape.inputLatency = this.settings.tapeLatencyMs / 1000;
+    this.connectTapeInput();
+    conductor.configureTape();
+    this.updateTapeAwake();
+    let last = performance.now();
+    createTicker(100, () => {
+      const now = performance.now();
+      tape.tick(Math.min(1, (now - last) / 1000));
+      last = now;
+    }).start();
+  },
+
+  /** The tape records whatever Sonora is listening to (the Fender's USB audio, or the simulator). */
+  connectTapeInput() {
+    if (!tape.ready) return;
+    if (listener.node) tape.connectInput(listener.node, listener.deviceLabel);
+    else tape.connectInput(sim.inputTap, 'Simulator guitar');
+  },
+
+  /** Awake when the running world uses the tape, or when the player woke it. */
+  updateTapeAwake() {
+    const w = conductor.running ? this.current?.world : null;
+    tape.awake = !!(this.settings.tapeAwake || (w && (w.tape || w.rig.looper === 'tape')));
   },
 
   async startListening(deviceId = this.settings.listenDevice) {
@@ -75,6 +108,7 @@ export const app = {
         await listener.startDevice(deviceId, sim.ctx);
       }
       metrics.outputMeasured = false;
+      this.connectTapeInput();
       return true;
     } catch (e) {
       toast(`Listening failed: ${e.message}`, 'error');
@@ -99,6 +133,7 @@ export const app = {
     const key = isLabPresetKey(w.rig.tmpPreset) ? w.rig.tmpPreset.slice(4).toUpperCase() : null;
     if (key) sim.useLabPreset(key);
     conductor.start(opts);
+    this.updateTapeAwake();
     worldTicker.start();
     keepAwake(true);
     this.session = store.addEntry({
@@ -118,6 +153,7 @@ export const app = {
     if (!conductor.running) return;
     const secs = conductor.now;
     conductor.stop();
+    this.updateTapeAwake();
     worldTicker.stop();
     keepAwake(false);
     if (this.session) {

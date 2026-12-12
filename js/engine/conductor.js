@@ -9,6 +9,7 @@ import { LoopKeeper } from './loopkeeper.js';
 import { Homeostat, estimateVitality } from './homeostat.js';
 import { NoveltyMemory } from './novelty.js';
 import { isLabPresetKey } from './experience.js';
+import { TapeRecorder } from './taperecorder.js';
 
 const FADE_SEC = 6;
 
@@ -29,6 +30,7 @@ export class Conductor extends Emitter {
     this.world = null;
     this.running = false;
     this.autoSeeds = false; // simulator: play and record seeds without waiting
+    this.tape = null; // the living tape (set by the app once audio is running)
     this._offBar = this.transport.on('bar', (e) => this._onBar(e));
     this.reset();
   }
@@ -71,9 +73,32 @@ export class Conductor extends Emitter {
     this.loops.on('record-end', (e) => { this.lastPlayerMs = this.transport.now(); this.emit('record-end', e); });
     this.loops.on('count-in', (e) => this.emit('count-in', e));
     this.loops.on('save-manual', (e) => this.emit('save-manual', e));
+    this.tapeRec = new TapeRecorder({ transport: this.transport, getTape: () => this.tape, log: (t, k) => this.log(t, k) });
+    this.tapeRec.on('record-start', (e) => this.emit('record-start', e));
+    this.tapeRec.on('record-end', (e) => { this.lastPlayerMs = this.transport.now(); this.emit('record-end', e); });
+    this.tapeRec.on('count-in', (e) => this.emit('count-in', e));
     this.homeostat = new Homeostat(world.homeostat, { act: (a) => this.execute(a), log: (t, k) => this.log(t, k) });
     this.reset();
     this.emit('loaded', world);
+  }
+
+  /** True while either looper is in the middle of a recording. */
+  get recording() {
+    return !!(this.loops?.busy || this.tapeRec?.busy);
+  }
+
+  /** Which looper a recording goes into: a seed/invitation's "into", else the world's looper. */
+  recorderFor(rec) {
+    const into = rec?.into ?? this.world?.rig?.looper ?? 'blooper';
+    return into === 'tape' ? this.tapeRec : this.loops;
+  }
+
+  /** Send the world's (and current phase's) tape settings to the living tape. */
+  configureTape() {
+    if (!this.tape?.ready || !this.world) return;
+    const w = this.world;
+    const cfg = { ...(w.tape ?? {}), ...(this.phase?.tape ?? {}) };
+    this.tape.configure(cfg, { bpm: this.transport.bpm, meter: w.tempo.meter, key: w.key, scale: w.scale });
   }
 
   get now() {
@@ -109,6 +134,7 @@ export class Conductor extends Emitter {
     if (tmp != null) this.recallTmp(tmp);
     this.rig.resendAll();
     this.globalInstances = this._build(w.behaviors);
+    if (w.tape?.fresh && this.tape?.ready) this.tape.clear();
     this.transport.start();
     this.log(`World started: ${w.title}`, 'phase');
     this.emit('start', w);
@@ -160,6 +186,7 @@ export class Conductor extends Emitter {
     if (!immediate) this.rig.applyState(phase.state, { glide: phase.glideSec, source: `phase:${phase.id}` });
     if (phase.tmpPreset != null && !immediate) this.recallTmp(phase.tmpPreset);
     this.instances = this._build(phase.behaviors);
+    this.configureTape();
     if (phase.onEnter?.length) this.execute(phase.onEnter);
     this.log(`${phase.title}${phase.text ? ` — ${phase.text}` : ''}`, 'phase');
     this.emit('phase', { index, phase });
@@ -257,18 +284,19 @@ export class Conductor extends Emitter {
       return;
     }
     const rec = seed.record ?? {};
+    const recorder = this.recorderFor(rec);
     const as = rec.as ?? (this.seedIndex === 0 && !this.loops.hasLoop ? 'new' : 'overdub');
-    if (this.loops.awaitingManualSave && (as === 'new' || as === 'replace')) {
+    if (recorder === this.loops && this.loops.awaitingManualSave && (as === 'new' || as === 'replace')) {
       // Don't erase a loop the player is still saving by hand.
       this.emit('save-manual', { slot: this.loops.awaitingManualSave, label: 'the last loop' });
       return;
     }
-    const plan = this.loops.record({ bars: rec.bars ?? 4, as, slot: rec.slot, label: seed.title });
+    const plan = recorder.record({ bars: rec.bars ?? 4, as, slot: rec.slot, label: seed.title });
     if (!plan) { this._nextSeed(); return; }
     this.seedState = 'counting';
     this.emit('perform', { music: seed.music, startBar: plan.startBar, bars: rec.bars ?? 4, play: seed.play, label: seed.title });
-    const offStart = this.loops.on('record-start', () => { this.seedState = 'recording'; offStart(); this.emit('seed-state', this.seedState); });
-    const off = this.loops.on('record-end', () => {
+    const offStart = recorder.on('record-start', () => { this.seedState = 'recording'; offStart(); this.emit('seed-state', this.seedState); });
+    const off = recorder.on('record-end', () => {
       off();
       this.seedState = 'done';
       this.log(`Seed captured: ${seed.title}`, 'loop');
@@ -333,7 +361,7 @@ export class Conductor extends Emitter {
     if (!inv) return;
     this.invitation = null;
     if (inv.record) {
-      const plan = this.loops.record({ bars: inv.record.bars, as: inv.record.as, slot: inv.record.slot, label: inv.title ?? 'Invitation' });
+      const plan = this.recorderFor(inv.record).record({ bars: inv.record.bars, as: inv.record.as, slot: inv.record.slot, label: inv.title ?? 'Invitation' });
       if (plan) this.emit('perform', { music: inv.music, startBar: plan.startBar, bars: inv.record.bars, play: inv.play, label: inv.title });
     }
     this.log(`You accepted: ${inv.title ?? 'invitation'}`, 'invite');
@@ -379,6 +407,10 @@ export class Conductor extends Emitter {
       if (a.tmp.preset != null) this.recallTmp(a.tmp.preset);
       if (a.tmp.scene != null) this.rig.set('tmp.scene', String(a.tmp.scene), { force: true });
       if (a.tmp.next) this.rig.action('tmp', 'nextSong', { when });
+    } else if (a.tape) {
+      if (a.tape === 'record') this.tapeRec.record({ bars: a.bars ?? 4, label: a.label ?? 'Tape recording', countIn: a.countIn !== false });
+      else if (!this.tape?.ready) this.log(`Living tape isn't running yet (turn sound on); skipped "${a.tape}".`, 'warn');
+      else this.tape.action(a.tape);
     } else if (a.phase) {
       if (a.phase === 'next') this.pendingPhaseChange = 'next';
       else this.pendingPhaseChange = a.phase;
@@ -434,6 +466,10 @@ export class Conductor extends Emitter {
       case 'blooper.state': return this.rig.blooper.state;
       case 'blooper.saved': return this.loops?.saved.size ?? 0;
       case 'invited': return this.invitation ? 1 : 0;
+      case 'tape.voices': return this.tape?.ready ? this.tape.eco.stats().voices : 0;
+      case 'tape.fragments': return this.tape?.ready ? this.tape.eco.garden.size : 0;
+      case 'tape.generation': return this.tape?.ready ? this.tape.eco.stats().generation : 0;
+      case 'tape.activity': return m.tapeActivity ?? 0;
       case 'intensity': return m.intensity ?? 0;
       case 'level': return m.level ?? 0;
       case 'silence': return m.listening ? (m.silence ?? 0) : (this.transport.now() - (this.lastPlayerMs ?? this.t0)) / 1000;
@@ -507,7 +543,7 @@ export class Conductor extends Emitter {
     }
 
     // Invitations (not while gathering seeds or recording).
-    if (!this.invitation && this.seedState !== 'waiting' && this.seedState !== 'counting' && this.seedState !== 'recording' && !this.loops.busy) {
+    if (!this.invitation && this.seedState !== 'waiting' && this.seedState !== 'counting' && this.seedState !== 'recording' && !this.recording) {
       const due = this._eligibleInvitations();
       if (due.length) this.invite(due[0].id);
     } else if (this.invitation && t - this.invitation.shownAt > (this.invitation.timeoutSec ?? 45)) {
@@ -523,13 +559,13 @@ export class Conductor extends Emitter {
     // Homeostat.
     const vitality = estimateVitality(this.rig, this.metrics);
     const gathering = this.seedState === 'waiting' || this.seedState === 'counting' || this.seedState === 'recording';
-    this.homeostat.update(t, vitality, { paused: gathering || this.loops.busy || t < 20 });
+    this.homeostat.update(t, vitality, { paused: gathering || this.recording || t < 20 });
 
     // Novelty memory sample every 10 s.
     if (t - this.lastNoveltySample > 10) {
       this.lastNoveltySample = t;
       const snap = {};
-      for (const d of ['mood', 'blooper', 'tmp']) {
+      for (const d of ['mood', 'blooper', 'tmp', 'tape']) {
         for (const spec of this.rig.devices[d].profile.params) if (spec.kind === 'knob') snap[`${d}.${spec.id}`] = this.rig.get(`${d}.${spec.id}`);
       }
       this.novelty.remember(snap, t);
@@ -551,7 +587,7 @@ export class Conductor extends Emitter {
       return;
     }
     const len = this.phase?.lengthSec;
-    if (Number.isFinite(len) && this.now - this.phaseStart >= len && !this.loops.busy && this.seedState !== 'recording' && this.seedState !== 'counting') {
+    if (Number.isFinite(len) && this.now - this.phaseStart >= len && !this.recording && this.seedState !== 'recording' && this.seedState !== 'counting') {
       this.nextPhase();
     }
     this.emit('bar', { bar, when });

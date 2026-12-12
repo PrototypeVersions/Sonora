@@ -57,7 +57,7 @@ export function mount(el, app_) {
 
       <section class="panel wide" id="rig-lab">
         <h2>Lab presets on the Tone Master Pro</h2>
-        <p>Sonora switches between a few prepared presets. Each places the <b>MOOD in FX Loop 3</b> and the <b>Blooper in FX Loop 4</b> in a different order. Install them once: download each file, drag it into Pro Control's <b>My</b> presets, then type the preset number it landed in. Then assign <b>MIDI Exp 3</b> to the reverb mix and <b>MIDI Exp 4</b> to the delay mix in each (see the docs). Sonora's suggested numbers are 401-405.</p>
+        <p>Sonora switches between a few prepared presets. Each places the <b>MOOD in FX Loop 3</b> and the <b>Blooper in FX Loop 4</b> in a different order. Install them once: download each file, drag it into Pro Control's <b>My</b> presets, then type the preset number it landed in. Their expression controls come already assigned: Exp 1 = amp drive, Exp 2 = reverb darkness, Exp 3 = reverb mix and decay, Exp 4 = delay mix and feedback. Sonora's suggested numbers are 401-405.</p>
         <table class="lab-table">
           <thead><tr><th>Key</th><th>Preset</th><th>What it's for</th><th>File</th><th>Preset number</th><th></th></tr></thead>
           <tbody>${Object.entries(LAB_PRESETS).map(([k, p]) => `<tr><td><b>lab:${k}</b></td><td>${esc(p.name)}</td><td class="muted">${esc(p.use)}</td><td><a href="${p.file}" download>Download</a></td><td><input type="number" min="1" max="504" data-lab="${k}"></td><td><button class="btn ghost small" data-labtest="${k}">Recall</button></td></tr>`).join('')}</tbody>
@@ -141,7 +141,7 @@ export function mount(el, app_) {
   fillInputs();
   devSel.addEventListener('change', () => app.saveSettings({ listenDevice: devSel.value }));
   $('#rig-listen', root).addEventListener('click', async (e) => {
-    if (app.listener.mode !== 'off') { app.listener.stop(); app.saveSettings({ listen: false }); e.target.textContent = 'Start listening'; return; }
+    if (app.listener.mode !== 'off') { app.listener.stop(); app.connectTapeInput(); app.saveSettings({ listen: false }); e.target.textContent = 'Start listening'; return; }
     if (await app.startListening(devSel.value)) { app.saveSettings({ listen: true }); e.target.textContent = 'Stop listening'; fillInputs(); }
   });
 
@@ -308,15 +308,27 @@ function tests() {
     },
     {
       id: 'tmp-preset', title: 'Tone Master Pro preset recall',
-      text: 'Install lab preset A (above), enter its number there, and press Recall. Check “Receive MIDI preset change” is on in the TMP’s MIDI settings and MIDI over USB is enabled (firmware 1.7.53 or later).',
+      text: 'Already confirmed on your unit with the “Tone Master Pro Control” port, channel 1 (Receive PC/CC = USB, channel OMNI). Install lab preset A, enter its number above, and press Recall to check the lab preset itself.',
       actions: [{ label: 'Recall lab:A', run: () => { const n = loadLabSlots().A; if (n) rig.tmpPreset(n); else toast('Enter lab:A’s preset number above first.', 'error'); } }],
-      outcomes: [{ label: 'The preset changed', value: 'ok' }, { label: 'Nothing happened', value: 'fail', hint: 'Choose the Tone Master Pro port above and check its MIDI channel (Omni or 1).' }],
+      outcomes: [{ label: 'The preset changed', value: 'ok' }, { label: 'Nothing happened', value: 'fail', hint: 'Choose the “Tone Master Pro Control” port above (not DAW Mode).' }],
     },
     {
-      id: 'tmp-exp', title: 'Tone Master Pro Exp 3 and Exp 4',
-      text: 'With a lab preset loaded and the expression assignments made, sweep each and listen to the reverb and delay.',
-      actions: [{ label: 'Sweep Exp 3 (reverb)', run: () => sweep('tmp.exp3', 0.3) }, { label: 'Sweep Exp 4 (delay)', run: () => sweep('tmp.exp4', 0.2) }],
-      outcomes: [{ label: 'Both moved', value: 'ok' }, { label: 'Only one / neither', value: 'fail', hint: 'Assign MIDI Exp 3 and Exp 4 in the preset’s EXP Assign screen.' }],
+      id: 'tmp-exp', title: 'Lab presets: Exp 1-4 come pre-assigned',
+      text: 'The lab presets are generated with expression assignments already inside them: Exp 1 = amp drive, Exp 2 = brightness of the reverb, Exp 3 = reverb mix + decay, Exp 4 = delay mix + feedback. Load a lab preset and sweep each.',
+      actions: [{ label: 'Sweep Exp 1', run: () => sweep('tmp.exp1', 0.5) }, { label: 'Sweep Exp 2', run: () => sweep('tmp.exp2', 0.5) }, { label: 'Sweep Exp 3', run: () => sweep('tmp.exp3', 0.3) }, { label: 'Sweep Exp 4', run: () => sweep('tmp.exp4', 0.2) }],
+      outcomes: [{ label: 'All four moved', value: 'ok' }, { label: 'Some didn’t', value: 'fail', hint: 'Tell Claude which ones: the generated assignment for that parameter needs adjusting.' }],
+    },
+    {
+      id: 'tmp-fs', title: 'Tone Master Pro footswitches',
+      text: 'Confirmed on your unit: footswitches 1-8 (eight-effects mode) answer CC 21-24 and 26-29. Toggle each to see which effect it controls in the current preset.',
+      actions: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ label: `FS ${n}`, run: () => { rig.set(`tmp.fs${n}`, !rig.get(`tmp.fs${n}`), { force: true }); rig.flush(); } })),
+      outcomes: [{ label: 'They toggle', value: 'ok' }, { label: 'They don’t', value: 'fail', hint: 'The preset must be in eight-effects footswitch mode.' }],
+    },
+    {
+      id: 'tape-echo', title: 'Living tape: no feedback loop',
+      text: 'Sonora records your guitar from the Tone Master Pro’s USB input and plays layers back through the Mac’s output. This plays a short chirp and checks it doesn’t come back into the input (which would make layers record themselves).',
+      actions: [{ label: 'Run echo check', run: async () => { if (!(await app.ensureAudio())) return; const r = await app.tape.echoCheck(); toast(r.message, r.ok ? 'info' : 'error'); } }],
+      outcomes: [{ label: 'Passed', value: 'ok' }, { label: 'Echo found', value: 'fail', hint: 'In the Fender, keep USB playback going to the outputs only (not into the USB recording channels), or pick a different Mac output.' }],
     },
     {
       id: 'tmp-clock', title: 'Tone Master Pro follows Sonora’s tempo',

@@ -55,6 +55,7 @@ export class Listener {
   }
 
   _attach(node) {
+    this.node = node;
     this.analyser = this.ctx.createAnalyser();
     this.analyser.fftSize = FFT;
     this.analyser.smoothingTimeConstant = 0.2;
@@ -73,6 +74,7 @@ export class Listener {
     this.stream?.getTracks().forEach((t) => t.stop());
     this.stream = null;
     this.analyser = null;
+    this.node = null;
     this.mode = 'off';
     this.metrics.listening = false;
     this.metrics.playing = false;

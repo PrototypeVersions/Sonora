@@ -19,6 +19,12 @@ Sonora is a static web app: plain ES modules, no build step, no server, no depen
    ├── Web MIDI outputs (C2MIDI Pro → MIDIbox; Tone Master Pro USB)
    └── virtual port → SimRig (Web Audio)           js/sim/sim.js, worklet.js, guitar.js
 
+ LivingTape (Sonora's own looper)                  js/tape/tape.js, capture-worklet.js
+   ├── ring buffer of the input (4 min) → phrase / loop analysis   js/tape/analysis.js
+   ├── Ecology: voices, seasons, fitness, offspring (pure logic)   js/tape/ecology.js
+   └── voices → duck → tilt → reverb → limiter → output
+ TapeRecorder: bar-exact seeds into the tape       js/engine/taperecorder.js
+
  Transport: tempo, bars, MIDI clock (lookahead)    js/core/transport.js
  Listener: features from audio input               js/core/listen.js
  Views: worlds, play, rig, studio, journal         js/ui/*.js
@@ -53,3 +59,13 @@ Sonora is a static web app: plain ES modules, no build step, no server, no depen
 - `guitar.js`: Karplus-Strong plucked notes and `arrange()`, which turns a world's `music` block into timed notes (arpeggios, strums, riffs, scale improvisation).
 
 These are approximations for hearing structure and testing logic, not emulations.
+
+## Living tape
+
+The tape exists because the Chase Bliss pedals can't report anything and the Blooper's loops are a single strand: the tape gives Sonora material it can actually hear, cut and rearrange.
+
+- **Capture.** An AudioWorklet (`capture-worklet.js`) streams the listening input in 4096-sample blocks tagged with their audio frame into a 4-minute ring buffer. Bar-exact recordings convert transport timestamps to audio frames (`frameAt`, with an adjustable input latency).
+- **Analysis** (`analysis.js`, pure and tested in Node): FFT frames give RMS, spectral flux, centroid and a 12-bin chroma from harmonic pitch salience (each note E2-E6 scores its first five harmonics). Phrases are split at silences; `findLoop` scores candidate periods by chroma/onset self-similarity, snapping to whole bars when a tempo is known; `cutLoop` snaps ends to zero crossings with short fades. Keys come from Krumhansl-Kessler profiles. Transforms (reverse, resample, granular stretch, equal-power seamless loop) are offline, so offspring are new audio, not playback tricks.
+- **Ecology** (`ecology.js`, pure, seeded random): every fragment has a chroma; fitness = 0.6 × similarity to the season's chord + 0.4 × similarity to the key. Voice energy rises with fitness and falls with crowding (voices with similar brightness) and age. A population target from `tape.density` spawns or withers voices; mature, strong voices reproduce with a weighted transform. The garden is pruned to 36 fragments, keeping originals and strong, recent ones. `step()` returns events; `tape.js` turns them into Web Audio.
+- **Output.** Looping AudioBufferSources with filters, pans and energy-following gains, a 4-voice pad bed that glides to each season's chord, ducking from the listener's intensity, a tilt filter, a convolution reverb and a limiter. Every fragment is normalized to the same loudness, which fixes the quiet-guitar problem found on the real rig.
+- **Feedback.** Playback goes to the Mac's output; if the Fender's USB routing sent it back into the recording channels, the tape would record itself. `echoCheck()` plays a chirp and looks for it in the input (Hardware Lab).

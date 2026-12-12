@@ -97,6 +97,12 @@
         "destructive": {
           "type": "boolean"
         },
+        "looper": {
+          "enum": [
+            "blooper",
+            "tape"
+          ]
+        },
         "physical": {
           "type": "array",
           "items": {
@@ -444,34 +450,6 @@
         "tmp": {
           "type": "object",
           "properties": {
-            "exp3": {
-              "oneOf": [
-                {
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 127
-                },
-                {
-                  "type": "string",
-                  "pattern": "^[0-9.]+%$"
-                }
-              ],
-              "description": "Assign in each lab preset (we suggest reverb mix/decay)"
-            },
-            "exp4": {
-              "oneOf": [
-                {
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 127
-                },
-                {
-                  "type": "string",
-                  "pattern": "^[0-9.]+%$"
-                }
-              ],
-              "description": "Assign in each lab preset (we suggest delay mix/feedback)"
-            },
             "exp1": {
               "oneOf": [
                 {
@@ -484,7 +462,7 @@
                   "pattern": "^[0-9.]+%$"
                 }
               ],
-              "description": "Acts like expression pedal 1"
+              "description": "Expression 1. In lab presets: amp drive / grit."
             },
             "exp2": {
               "oneOf": [
@@ -498,7 +476,67 @@
                   "pattern": "^[0-9.]+%$"
                 }
               ],
-              "description": "Acts like expression pedal 2"
+              "description": "Expression 2. In lab presets: brightness of the space (reverb damping)."
+            },
+            "exp3": {
+              "oneOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 127
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[0-9.]+%$"
+                }
+              ],
+              "description": "MIDI expression 3. In lab presets: reverb mix and decay together."
+            },
+            "exp4": {
+              "oneOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 127
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[0-9.]+%$"
+                }
+              ],
+              "description": "MIDI expression 4. In lab presets: delay mix and feedback together."
+            },
+            "fs1": {
+              "type": "boolean",
+              "description": "Footswitch 1"
+            },
+            "fs2": {
+              "type": "boolean",
+              "description": "Footswitch 2"
+            },
+            "fs3": {
+              "type": "boolean",
+              "description": "Footswitch 3"
+            },
+            "fs4": {
+              "type": "boolean",
+              "description": "Footswitch 4"
+            },
+            "fs5": {
+              "type": "boolean",
+              "description": "Footswitch 5"
+            },
+            "fs6": {
+              "type": "boolean",
+              "description": "Footswitch 6"
+            },
+            "fs7": {
+              "type": "boolean",
+              "description": "Footswitch 7"
+            },
+            "fs8": {
+              "type": "boolean",
+              "description": "Footswitch 8"
             },
             "scene": {
               "type": "string",
@@ -513,13 +551,298 @@
                 "7",
                 "8"
               ],
-              "description": "CC 30 value 0-7 enables footswitch / scene 1-8 (firmware 1.7.53+)"
+              "description": "CC 30 value 0-7 (owner's manual; not yet tried on hardware)."
+            }
+          },
+          "additionalProperties": false
+        },
+        "tape": {
+          "type": "object",
+          "properties": {
+            "level": {
+              "oneOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 127
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[0-9.]+%$"
+                }
+              ],
+              "description": "Loudness of the recorded voices"
+            },
+            "bed": {
+              "oneOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 127
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[0-9.]+%$"
+                }
+              ],
+              "description": "A soft pad that follows the harmony of the current season"
+            },
+            "density": {
+              "oneOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 127
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[0-9.]+%$"
+                }
+              ],
+              "description": "How many voices live at once (1 to the capacity)"
+            },
+            "mutation": {
+              "oneOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 127
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[0-9.]+%$"
+                }
+              ],
+              "description": "How often strong voices have transformed offspring"
+            },
+            "space": {
+              "oneOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 127
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[0-9.]+%$"
+                }
+              ],
+              "description": "Reverb on the tape"
+            },
+            "tilt": {
+              "oneOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 127
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[0-9.]+%$"
+                }
+              ],
+              "description": "Dark (0) to bright (1)"
+            },
+            "duck": {
+              "oneOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 127
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[0-9.]+%$"
+                }
+              ],
+              "description": "How much the tape steps back while you play"
+            },
+            "harvest": {
+              "type": "boolean",
+              "description": "Harvest phrases"
             }
           },
           "additionalProperties": false
         }
       },
       "additionalProperties": false
+    },
+    "tape": {
+      "type": "object",
+      "description": "The living tape: Sonora's own looper, grown from your phrases. See docs/WORLD_FORMAT.md#living-tape.",
+      "properties": {
+        "fresh": {
+          "type": "boolean",
+          "description": "Empty the garden when the world starts"
+        },
+        "key": {
+          "type": "string",
+          "description": "\"auto\" (listen for it) or a note name"
+        },
+        "mode": {
+          "type": "string"
+        },
+        "capacity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "harvest": {
+          "enum": [
+            "auto",
+            "manual"
+          ]
+        },
+        "minScore": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "seasons": {
+          "type": "object",
+          "properties": {
+            "every": {
+              "oneOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[0-9.]+\\s*(ms|s|sec|secs|seconds?|m|min|mins|minutes?|h|hours?|bars?|beats?)?$"
+                },
+                {
+                  "type": "object"
+                },
+                {
+                  "enum": [
+                    "endless",
+                    "forever",
+                    "seeds",
+                    "until-seeds"
+                  ]
+                }
+              ]
+            },
+            "progression": {
+              "oneOf": [
+                {
+                  "const": "drift"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1
+                }
+              ]
+            }
+          }
+        },
+        "transforms": {
+          "type": "object",
+          "properties": {
+            "reverse": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "octaveDown": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "octaveUp": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "stretch": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "smear": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "slice": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            }
+          },
+          "additionalProperties": false
+        },
+        "bed": {
+          "oneOf": [
+            {
+              "enum": [
+                "pad",
+                "drone",
+                "off"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "voicing": {
+                  "enum": [
+                    "pad",
+                    "drone",
+                    "off"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "lifespan": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9.]+\\s*(ms|s|sec|secs|seconds?|m|min|mins|minutes?|h|hours?|bars?|beats?)?$"
+            },
+            {
+              "type": "object"
+            },
+            {
+              "enum": [
+                "endless",
+                "forever",
+                "seeds",
+                "until-seeds"
+              ]
+            }
+          ]
+        },
+        "maturity": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9.]+\\s*(ms|s|sec|secs|seconds?|m|min|mins|minutes?|h|hours?|bars?|beats?)?$"
+            },
+            {
+              "type": "object"
+            },
+            {
+              "enum": [
+                "endless",
+                "forever",
+                "seeds",
+                "until-seeds"
+              ]
+            }
+          ]
+        }
+      }
     },
     "behaviors": {
       "type": "array",
@@ -582,11 +905,27 @@
               "blooper.ramping",
               "blooper.division",
               "blooper.expression",
-              "tmp.exp3",
-              "tmp.exp4",
               "tmp.exp1",
               "tmp.exp2",
-              "tmp.scene"
+              "tmp.exp3",
+              "tmp.exp4",
+              "tmp.fs1",
+              "tmp.fs2",
+              "tmp.fs3",
+              "tmp.fs4",
+              "tmp.fs5",
+              "tmp.fs6",
+              "tmp.fs7",
+              "tmp.fs8",
+              "tmp.scene",
+              "tape.level",
+              "tape.bed",
+              "tape.density",
+              "tape.mutation",
+              "tape.space",
+              "tape.tilt",
+              "tape.duck",
+              "tape.harvest"
             ]
           },
           "min": {
@@ -789,10 +1128,17 @@
                 "blooper.modB",
                 "blooper.ramp",
                 "blooper.expression",
+                "tmp.exp1",
+                "tmp.exp2",
                 "tmp.exp3",
                 "tmp.exp4",
-                "tmp.exp1",
-                "tmp.exp2"
+                "tape.level",
+                "tape.bed",
+                "tape.density",
+                "tape.mutation",
+                "tape.space",
+                "tape.tilt",
+                "tape.duck"
               ]
             }
           },
@@ -815,10 +1161,17 @@
                 "blooper.modB",
                 "blooper.ramp",
                 "blooper.expression",
+                "tmp.exp1",
+                "tmp.exp2",
                 "tmp.exp3",
                 "tmp.exp4",
-                "tmp.exp1",
-                "tmp.exp2"
+                "tape.level",
+                "tape.bed",
+                "tape.density",
+                "tape.mutation",
+                "tape.space",
+                "tape.tilt",
+                "tape.duck"
               ]
             }
           },
@@ -938,11 +1291,27 @@
                       "blooper.ramping",
                       "blooper.division",
                       "blooper.expression",
-                      "tmp.exp3",
-                      "tmp.exp4",
                       "tmp.exp1",
                       "tmp.exp2",
-                      "tmp.scene"
+                      "tmp.exp3",
+                      "tmp.exp4",
+                      "tmp.fs1",
+                      "tmp.fs2",
+                      "tmp.fs3",
+                      "tmp.fs4",
+                      "tmp.fs5",
+                      "tmp.fs6",
+                      "tmp.fs7",
+                      "tmp.fs8",
+                      "tmp.scene",
+                      "tape.level",
+                      "tape.bed",
+                      "tape.density",
+                      "tape.mutation",
+                      "tape.space",
+                      "tape.tilt",
+                      "tape.duck",
+                      "tape.harvest"
                     ]
                   }
                 },
@@ -998,6 +1367,22 @@
                     "overdub",
                     "replace"
                   ]
+                },
+                "tape": {
+                  "enum": [
+                    "record",
+                    "keep",
+                    "bloom",
+                    "thin",
+                    "rebirth",
+                    "clear"
+                  ]
+                },
+                "label": {
+                  "type": "string"
+                },
+                "countIn": {
+                  "type": "boolean"
                 },
                 "mood": {
                   "enum": [
@@ -1510,34 +1895,6 @@
               "tmp": {
                 "type": "object",
                 "properties": {
-                  "exp3": {
-                    "oneOf": [
-                      {
-                        "type": "number",
-                        "minimum": 0,
-                        "maximum": 127
-                      },
-                      {
-                        "type": "string",
-                        "pattern": "^[0-9.]+%$"
-                      }
-                    ],
-                    "description": "Assign in each lab preset (we suggest reverb mix/decay)"
-                  },
-                  "exp4": {
-                    "oneOf": [
-                      {
-                        "type": "number",
-                        "minimum": 0,
-                        "maximum": 127
-                      },
-                      {
-                        "type": "string",
-                        "pattern": "^[0-9.]+%$"
-                      }
-                    ],
-                    "description": "Assign in each lab preset (we suggest delay mix/feedback)"
-                  },
                   "exp1": {
                     "oneOf": [
                       {
@@ -1550,7 +1907,7 @@
                         "pattern": "^[0-9.]+%$"
                       }
                     ],
-                    "description": "Acts like expression pedal 1"
+                    "description": "Expression 1. In lab presets: amp drive / grit."
                   },
                   "exp2": {
                     "oneOf": [
@@ -1564,7 +1921,67 @@
                         "pattern": "^[0-9.]+%$"
                       }
                     ],
-                    "description": "Acts like expression pedal 2"
+                    "description": "Expression 2. In lab presets: brightness of the space (reverb damping)."
+                  },
+                  "exp3": {
+                    "oneOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 127
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9.]+%$"
+                      }
+                    ],
+                    "description": "MIDI expression 3. In lab presets: reverb mix and decay together."
+                  },
+                  "exp4": {
+                    "oneOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 127
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9.]+%$"
+                      }
+                    ],
+                    "description": "MIDI expression 4. In lab presets: delay mix and feedback together."
+                  },
+                  "fs1": {
+                    "type": "boolean",
+                    "description": "Footswitch 1"
+                  },
+                  "fs2": {
+                    "type": "boolean",
+                    "description": "Footswitch 2"
+                  },
+                  "fs3": {
+                    "type": "boolean",
+                    "description": "Footswitch 3"
+                  },
+                  "fs4": {
+                    "type": "boolean",
+                    "description": "Footswitch 4"
+                  },
+                  "fs5": {
+                    "type": "boolean",
+                    "description": "Footswitch 5"
+                  },
+                  "fs6": {
+                    "type": "boolean",
+                    "description": "Footswitch 6"
+                  },
+                  "fs7": {
+                    "type": "boolean",
+                    "description": "Footswitch 7"
+                  },
+                  "fs8": {
+                    "type": "boolean",
+                    "description": "Footswitch 8"
                   },
                   "scene": {
                     "type": "string",
@@ -1579,13 +1996,298 @@
                       "7",
                       "8"
                     ],
-                    "description": "CC 30 value 0-7 enables footswitch / scene 1-8 (firmware 1.7.53+)"
+                    "description": "CC 30 value 0-7 (owner's manual; not yet tried on hardware)."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "tape": {
+                "type": "object",
+                "properties": {
+                  "level": {
+                    "oneOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 127
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9.]+%$"
+                      }
+                    ],
+                    "description": "Loudness of the recorded voices"
+                  },
+                  "bed": {
+                    "oneOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 127
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9.]+%$"
+                      }
+                    ],
+                    "description": "A soft pad that follows the harmony of the current season"
+                  },
+                  "density": {
+                    "oneOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 127
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9.]+%$"
+                      }
+                    ],
+                    "description": "How many voices live at once (1 to the capacity)"
+                  },
+                  "mutation": {
+                    "oneOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 127
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9.]+%$"
+                      }
+                    ],
+                    "description": "How often strong voices have transformed offspring"
+                  },
+                  "space": {
+                    "oneOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 127
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9.]+%$"
+                      }
+                    ],
+                    "description": "Reverb on the tape"
+                  },
+                  "tilt": {
+                    "oneOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 127
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9.]+%$"
+                      }
+                    ],
+                    "description": "Dark (0) to bright (1)"
+                  },
+                  "duck": {
+                    "oneOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 127
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9.]+%$"
+                      }
+                    ],
+                    "description": "How much the tape steps back while you play"
+                  },
+                  "harvest": {
+                    "type": "boolean",
+                    "description": "Harvest phrases"
                   }
                 },
                 "additionalProperties": false
               }
             },
             "additionalProperties": false
+          },
+          "tape": {
+            "type": "object",
+            "description": "The living tape: Sonora's own looper, grown from your phrases. See docs/WORLD_FORMAT.md#living-tape.",
+            "properties": {
+              "fresh": {
+                "type": "boolean",
+                "description": "Empty the garden when the world starts"
+              },
+              "key": {
+                "type": "string",
+                "description": "\"auto\" (listen for it) or a note name"
+              },
+              "mode": {
+                "type": "string"
+              },
+              "capacity": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              },
+              "harvest": {
+                "enum": [
+                  "auto",
+                  "manual"
+                ]
+              },
+              "minScore": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "seasons": {
+                "type": "object",
+                "properties": {
+                  "every": {
+                    "oneOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9.]+\\s*(ms|s|sec|secs|seconds?|m|min|mins|minutes?|h|hours?|bars?|beats?)?$"
+                      },
+                      {
+                        "type": "object"
+                      },
+                      {
+                        "enum": [
+                          "endless",
+                          "forever",
+                          "seeds",
+                          "until-seeds"
+                        ]
+                      }
+                    ]
+                  },
+                  "progression": {
+                    "oneOf": [
+                      {
+                        "const": "drift"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "minItems": 1
+                      }
+                    ]
+                  }
+                }
+              },
+              "transforms": {
+                "type": "object",
+                "properties": {
+                  "reverse": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10
+                  },
+                  "octaveDown": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10
+                  },
+                  "octaveUp": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10
+                  },
+                  "stretch": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10
+                  },
+                  "smear": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10
+                  },
+                  "slice": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10
+                  }
+                },
+                "additionalProperties": false
+              },
+              "bed": {
+                "oneOf": [
+                  {
+                    "enum": [
+                      "pad",
+                      "drone",
+                      "off"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "voicing": {
+                        "enum": [
+                          "pad",
+                          "drone",
+                          "off"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "lifespan": {
+                "oneOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9.]+\\s*(ms|s|sec|secs|seconds?|m|min|mins|minutes?|h|hours?|bars?|beats?)?$"
+                  },
+                  {
+                    "type": "object"
+                  },
+                  {
+                    "enum": [
+                      "endless",
+                      "forever",
+                      "seeds",
+                      "until-seeds"
+                    ]
+                  }
+                ]
+              },
+              "maturity": {
+                "oneOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9.]+\\s*(ms|s|sec|secs|seconds?|m|min|mins|minutes?|h|hours?|bars?|beats?)?$"
+                  },
+                  {
+                    "type": "object"
+                  },
+                  {
+                    "enum": [
+                      "endless",
+                      "forever",
+                      "seeds",
+                      "until-seeds"
+                    ]
+                  }
+                ]
+              }
+            }
           },
           "tmpPreset": {
             "oneOf": [
@@ -1726,11 +2428,27 @@
                       "blooper.ramping",
                       "blooper.division",
                       "blooper.expression",
-                      "tmp.exp3",
-                      "tmp.exp4",
                       "tmp.exp1",
                       "tmp.exp2",
-                      "tmp.scene"
+                      "tmp.exp3",
+                      "tmp.exp4",
+                      "tmp.fs1",
+                      "tmp.fs2",
+                      "tmp.fs3",
+                      "tmp.fs4",
+                      "tmp.fs5",
+                      "tmp.fs6",
+                      "tmp.fs7",
+                      "tmp.fs8",
+                      "tmp.scene",
+                      "tape.level",
+                      "tape.bed",
+                      "tape.density",
+                      "tape.mutation",
+                      "tape.space",
+                      "tape.tilt",
+                      "tape.duck",
+                      "tape.harvest"
                     ]
                   }
                 },
@@ -1786,6 +2504,22 @@
                     "overdub",
                     "replace"
                   ]
+                },
+                "tape": {
+                  "enum": [
+                    "record",
+                    "keep",
+                    "bloom",
+                    "thin",
+                    "rebirth",
+                    "clear"
+                  ]
+                },
+                "label": {
+                  "type": "string"
+                },
+                "countIn": {
+                  "type": "boolean"
                 },
                 "mood": {
                   "enum": [
@@ -1905,11 +2639,27 @@
                     "blooper.ramping",
                     "blooper.division",
                     "blooper.expression",
-                    "tmp.exp3",
-                    "tmp.exp4",
                     "tmp.exp1",
                     "tmp.exp2",
-                    "tmp.scene"
+                    "tmp.exp3",
+                    "tmp.exp4",
+                    "tmp.fs1",
+                    "tmp.fs2",
+                    "tmp.fs3",
+                    "tmp.fs4",
+                    "tmp.fs5",
+                    "tmp.fs6",
+                    "tmp.fs7",
+                    "tmp.fs8",
+                    "tmp.scene",
+                    "tape.level",
+                    "tape.bed",
+                    "tape.density",
+                    "tape.mutation",
+                    "tape.space",
+                    "tape.tilt",
+                    "tape.duck",
+                    "tape.harvest"
                   ]
                 },
                 "min": {
@@ -2112,10 +2862,17 @@
                       "blooper.modB",
                       "blooper.ramp",
                       "blooper.expression",
+                      "tmp.exp1",
+                      "tmp.exp2",
                       "tmp.exp3",
                       "tmp.exp4",
-                      "tmp.exp1",
-                      "tmp.exp2"
+                      "tape.level",
+                      "tape.bed",
+                      "tape.density",
+                      "tape.mutation",
+                      "tape.space",
+                      "tape.tilt",
+                      "tape.duck"
                     ]
                   }
                 },
@@ -2138,10 +2895,17 @@
                       "blooper.modB",
                       "blooper.ramp",
                       "blooper.expression",
+                      "tmp.exp1",
+                      "tmp.exp2",
                       "tmp.exp3",
                       "tmp.exp4",
-                      "tmp.exp1",
-                      "tmp.exp2"
+                      "tape.level",
+                      "tape.bed",
+                      "tape.density",
+                      "tape.mutation",
+                      "tape.space",
+                      "tape.tilt",
+                      "tape.duck"
                     ]
                   }
                 },
@@ -2261,11 +3025,27 @@
                             "blooper.ramping",
                             "blooper.division",
                             "blooper.expression",
-                            "tmp.exp3",
-                            "tmp.exp4",
                             "tmp.exp1",
                             "tmp.exp2",
-                            "tmp.scene"
+                            "tmp.exp3",
+                            "tmp.exp4",
+                            "tmp.fs1",
+                            "tmp.fs2",
+                            "tmp.fs3",
+                            "tmp.fs4",
+                            "tmp.fs5",
+                            "tmp.fs6",
+                            "tmp.fs7",
+                            "tmp.fs8",
+                            "tmp.scene",
+                            "tape.level",
+                            "tape.bed",
+                            "tape.density",
+                            "tape.mutation",
+                            "tape.space",
+                            "tape.tilt",
+                            "tape.duck",
+                            "tape.harvest"
                           ]
                         }
                       },
@@ -2321,6 +3101,22 @@
                           "overdub",
                           "replace"
                         ]
+                      },
+                      "tape": {
+                        "enum": [
+                          "record",
+                          "keep",
+                          "bloom",
+                          "thin",
+                          "rebirth",
+                          "clear"
+                        ]
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "countIn": {
+                        "type": "boolean"
                       },
                       "mood": {
                         "enum": [
@@ -2562,6 +3358,12 @@
                           "type": "integer",
                           "minimum": 1,
                           "maximum": 16
+                        },
+                        "into": {
+                          "enum": [
+                            "blooper",
+                            "tape"
+                          ]
                         }
                       }
                     }
@@ -2739,6 +3541,12 @@
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 16
+                  },
+                  "into": {
+                    "enum": [
+                      "blooper",
+                      "tape"
+                    ]
                   }
                 }
               }
@@ -2890,11 +3698,27 @@
                     "blooper.ramping",
                     "blooper.division",
                     "blooper.expression",
-                    "tmp.exp3",
-                    "tmp.exp4",
                     "tmp.exp1",
                     "tmp.exp2",
-                    "tmp.scene"
+                    "tmp.exp3",
+                    "tmp.exp4",
+                    "tmp.fs1",
+                    "tmp.fs2",
+                    "tmp.fs3",
+                    "tmp.fs4",
+                    "tmp.fs5",
+                    "tmp.fs6",
+                    "tmp.fs7",
+                    "tmp.fs8",
+                    "tmp.scene",
+                    "tape.level",
+                    "tape.bed",
+                    "tape.density",
+                    "tape.mutation",
+                    "tape.space",
+                    "tape.tilt",
+                    "tape.duck",
+                    "tape.harvest"
                   ]
                 }
               },
@@ -2950,6 +3774,22 @@
                   "overdub",
                   "replace"
                 ]
+              },
+              "tape": {
+                "enum": [
+                  "record",
+                  "keep",
+                  "bloom",
+                  "thin",
+                  "rebirth",
+                  "clear"
+                ]
+              },
+              "label": {
+                "type": "string"
+              },
+              "countIn": {
+                "type": "boolean"
               },
               "mood": {
                 "enum": [
@@ -3045,11 +3885,27 @@
                     "blooper.ramping",
                     "blooper.division",
                     "blooper.expression",
-                    "tmp.exp3",
-                    "tmp.exp4",
                     "tmp.exp1",
                     "tmp.exp2",
-                    "tmp.scene"
+                    "tmp.exp3",
+                    "tmp.exp4",
+                    "tmp.fs1",
+                    "tmp.fs2",
+                    "tmp.fs3",
+                    "tmp.fs4",
+                    "tmp.fs5",
+                    "tmp.fs6",
+                    "tmp.fs7",
+                    "tmp.fs8",
+                    "tmp.scene",
+                    "tape.level",
+                    "tape.bed",
+                    "tape.density",
+                    "tape.mutation",
+                    "tape.space",
+                    "tape.tilt",
+                    "tape.duck",
+                    "tape.harvest"
                   ]
                 }
               },
@@ -3105,6 +3961,22 @@
                   "overdub",
                   "replace"
                 ]
+              },
+              "tape": {
+                "enum": [
+                  "record",
+                  "keep",
+                  "bloom",
+                  "thin",
+                  "rebirth",
+                  "clear"
+                ]
+              },
+              "label": {
+                "type": "string"
+              },
+              "countIn": {
+                "type": "boolean"
               },
               "mood": {
                 "enum": [

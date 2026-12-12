@@ -1,0 +1,19 @@
+{
+  "_doc": "Expression assignments added to every lab preset by tools/build_lab_presets.py. Keys: exp1 (CC1), exp2 (CC2), midiExp1 (CC3, Sonora's tmp.exp3), midiExp2 (CC4, tmp.exp4). 'node' matches the start of a nodeId; heel/toe are in the parameter's stored units (these are all stored 0-1). Format verified on the owner's Fender in Dec 2026 (exp.midiExp1 with two Large Hall assignments).",
+  "exp1": [
+    { "node": "ACD_TwinReverb65", "param": "volume", "heel": 0.2, "toe": 0.65 },
+    { "node": "ACD_DeluxeReverb65", "param": "volume", "heel": 0.35, "toe": 0.85 },
+    { "node": "ACD_Evh100", "param": "gain", "heel": 0.35, "toe": 0.85 }
+  ],
+  "exp2": [
+    { "node": "ACD_TMLargeHall", "param": "damping", "heel": 0.15, "toe": 0.85 }
+  ],
+  "midiExp1": [
+    { "node": "ACD_TMLargeHall", "param": "mix", "heel": 0.05, "toe": 0.75 },
+    { "node": "ACD_TMLargeHall", "param": "decay", "heel": 0.3, "toe": 0.85 }
+  ],
+  "midiExp2": [
+    { "node": "ACD_BoilerPlateMono", "param": "mix", "heel": 0.0, "toe": 0.5 },
+    { "node": "ACD_BoilerPlateMono", "param": "feedback", "heel": 0.15, "toe": 0.65 }
+  ]
+}

@@ -2,3 +2,10 @@ node_modules/
 .DS_Store
 __pycache__/
 *.pyc
+
+# Private skill packages and their catalogs: never commit (the repo is public)
+*.zip
+*.skill
+tone-master-pro-presets/
+thr30ii-presets/
+**/data/blocks*.json

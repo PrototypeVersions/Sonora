@@ -331,3 +331,35 @@ body.dropping .dropzone { display: grid; }
   .slot-grid { grid-template-columns: repeat(8, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ---------------------------------------------------------------- living tape */
+:root { --tape: #c9a46a; }
+.garden { margin-top: 1.2rem; background: linear-gradient(180deg, #15130f 0%, var(--panel) 70%); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem 1.1rem; transition: border-color 0.6s, box-shadow 0.6s; }
+.garden.awake { border-color: #5a4a30; box-shadow: 0 0 40px -18px var(--tape); }
+.garden-head { display: flex; flex-wrap: wrap; gap: 0.8rem 1.4rem; align-items: flex-start; justify-content: space-between; }
+.garden-head h3 { color: var(--tape); margin-bottom: 0.15em; }
+.garden-head p { margin: 0; font-size: 0.86rem; max-width: 46ch; }
+.garden-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.garden-actions .btn.primary { background: var(--tape); }
+.garden-actions kbd { font: 600 0.7rem var(--mono); background: #0003; border-radius: 4px; padding: 0 0.3em; }
+.garden-body { display: grid; grid-template-columns: 7.5rem 1fr auto; gap: 1rem; margin-top: 0.9rem; align-items: start; }
+.season { display: flex; flex-direction: column; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: 50%; border: 1px solid #4a3d28; background: radial-gradient(circle at 50% 40%, #2b2216, #120f0b 70%); }
+.garden.awake .season { animation: season-breathe 9s ease-in-out infinite; }
+@keyframes season-breathe { 50% { box-shadow: 0 0 28px -6px var(--tape); } }
+.season-chord { font: 600 1.7rem var(--serif); color: var(--tape); line-height: 1; }
+.season-key { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 0.3rem; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.5rem; max-height: 15.5rem; overflow-y: auto; padding: 2px; }
+.tiles .empty { grid-column: 1 / -1; margin: 1.2rem 0; font-size: 0.9rem; }
+.tile { --energy: 0; --fit: 0.5; position: relative; display: flex; flex-direction: column; gap: 0.2rem; text-align: left; padding: 0.45rem 0.55rem; border-radius: 9px; border: 1px solid var(--line); background: var(--bg2); color: var(--text); cursor: pointer; font: 0.75rem var(--sans); transition: border-color 0.4s, background 0.4s, opacity 0.8s; overflow: hidden; }
+.tile svg { width: 100%; height: 30px; fill: color-mix(in srgb, var(--tape) calc(35% + var(--fit) * 50%), #555); }
+.tile .tile-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+.tile .tile-label b { color: var(--tape); font-weight: 600; }
+.tile .tile-gen { position: absolute; top: 0.3rem; right: 0.45rem; font: 600 0.65rem var(--mono); color: var(--faint); }
+.tile::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: calc(var(--energy) * 100%); background: var(--tape); transition: width 1s; }
+.tile.sounding { border-color: #7a6440; background: linear-gradient(180deg, #241d12, var(--bg2)); }
+.tile.sounding .tile-label { color: var(--text); }
+.tile.withering { opacity: 0.55; }
+.tile.gen-1 { border-style: dashed; }
+.tile.gen-2, .tile.gen-3, .tile.gen-4 { border-style: dotted; }
+.garden-knobs .pedal { margin: 0; min-width: 0; }
+@media (max-width: 900px) { .garden-body { grid-template-columns: 6rem 1fr; } .garden-knobs { grid-column: 1 / -1; } }

@@ -6,6 +6,7 @@
 // `verified` records where a fact comes from:
 //   'doc'    - stated in manufacturer documentation
 //   'source' - taken from an open-source editor known to work with the pedal
+//   'hardware' - confirmed on the owner's own unit
 //   'guess'  - our best reading; confirm it in Rig > Hardware Lab
 // See docs/HARDWARE.md for sources and the test plan.
 
@@ -167,9 +168,17 @@ export const BLOOPER = {
 
 // ---------------------------------------------------------------------------
 // Fender Tone Master Pro
-// From the owner's manual MIDI chart and Fender release notes (firmware 1.7.53+
-// adds MIDI over USB). Preset recall: CC 0 (bank 0-3) then PC 0-127.
+// Verified on the owner's unit (Dec 2026, Chrome Web MIDI): use the output named
+// "Tone Master Pro Control" (not "DAW Mode"), channel 1, with Receive MIDI PC/CC
+// set to USB and channel OMNI. Preset recall, the eight effect footswitches
+// (CC 21-24, 26-29) and all four expression controllers (CC 1-4) work.
+// Sonora only knows what it last sent: the Fender doesn't report its state.
 // ---------------------------------------------------------------------------
+const fs = (n, cc) => ({
+  id: `fs${n}`, label: `Footswitch ${n}`, kind: 'toggle', cc, def: false, role: ROLE.STRUCTURE, verified: 'hardware', lazy: true,
+  hint: `Turns the effect assigned to footswitch ${n} on (127) or off (0), in eight-effects mode.`,
+});
+
 export const TMP = {
   id: 'tmp',
   name: 'Tone Master Pro',
@@ -180,17 +189,18 @@ export const TMP = {
   clock: true,
   colour: '#c9b27c',
   params: [
-    knob('exp3', 'MIDI Exp 3', 3, 0, ROLE.SPACE, { hint: 'Assign in each lab preset (we suggest reverb mix/decay)' }),
-    knob('exp4', 'MIDI Exp 4', 4, 0, ROLE.TIME, { hint: 'Assign in each lab preset (we suggest delay mix/feedback)' }),
-    knob('exp1', 'Exp 1 (remote)', 1, 0, ROLE.TEXTURE, { verified: 'doc', lazy: true, hint: 'Acts like expression pedal 1' }),
-    knob('exp2', 'Exp 2 (remote)', 2, 0, ROLE.TEXTURE, { verified: 'doc', lazy: true, hint: 'Acts like expression pedal 2' }),
+    knob('exp1', 'Exp 1', 1, 0.5, ROLE.TEXTURE, { verified: 'hardware', lazy: true, hint: 'Expression 1. In lab presets: amp drive / grit.' }),
+    knob('exp2', 'Exp 2', 2, 0.5, ROLE.COLOUR, { verified: 'hardware', lazy: true, hint: 'Expression 2. In lab presets: brightness of the space (reverb damping).' }),
+    knob('exp3', 'MIDI Exp 3', 3, 0, ROLE.SPACE, { verified: 'hardware', hint: 'MIDI expression 3. In lab presets: reverb mix and decay together.' }),
+    knob('exp4', 'MIDI Exp 4', 4, 0, ROLE.TIME, { verified: 'hardware', hint: 'MIDI expression 4. In lab presets: delay mix and feedback together.' }),
+    fs(1, 21), fs(2, 22), fs(3, 23), fs(4, 24), fs(5, 26), fs(6, 27), fs(7, 28), fs(8, 29),
     {
-      id: 'scene', label: 'Scene / footswitch', kind: 'select', cc: 30, role: ROLE.STRUCTURE, def: 'none', verified: 'doc',
+      id: 'scene', label: 'Scene', kind: 'select', cc: 30, role: ROLE.STRUCTURE, def: 'none', verified: 'doc',
       options: [
         { id: 'none', label: '—', midi: null },
-        ...Array.from({ length: 8 }, (_, i) => ({ id: String(i + 1), label: `FS ${i + 1}`, midi: i })),
+        ...Array.from({ length: 8 }, (_, i) => ({ id: String(i + 1), label: `Scene ${i + 1}`, midi: i })),
       ],
-      hint: 'CC 30 value 0-7 enables footswitch / scene 1-8 (firmware 1.7.53+)',
+      hint: 'CC 30 value 0-7 (owner\'s manual; not yet tried on hardware).',
     },
   ],
   actions: {
@@ -198,9 +208,10 @@ export const TMP = {
     prevSong: { cc: 70, value: 127 },
   },
   presets: { count: 504, bankCc: 0, perBank: 128 },
+  portNames: { prefer: /control/i, avoid: /daw/i },
   physical: [
     { id: 'install', label: 'Installing presets', note: 'Drag .preset files into Pro Control once. Sonora then recalls them by number.' },
-    { id: 'exp-assign', label: 'Expression assignments', note: 'Assign MIDI Exp 3 and 4 inside each lab preset on the unit (see docs/LAB_PRESETS.md).' },
+    { id: 'midi-setup', label: 'MIDI setup', note: 'Global Settings → I/O → MIDI: Receive PC and CC = USB, channel OMNI. Use the “Tone Master Pro Control” port.' },
   ],
 };
 
@@ -232,7 +243,32 @@ export const CRYBABY = {
   physical: [{ id: 'wah', label: 'Wah', note: 'Played by foot. Worlds can cue sweeps and positions.' }],
 };
 
-export const PROFILES = { mood: MOOD, blooper: BLOOPER, tmp: TMP, thr: THR, crybaby: CRYBABY };
+// ---------------------------------------------------------------------------
+// The living tape: Sonora's own looper (js/tape). Not hardware, so no MIDI;
+// its settings are automated by worlds exactly like a pedal's knobs.
+// ---------------------------------------------------------------------------
+export const TAPE = {
+  id: 'tape',
+  name: 'Living tape',
+  maker: 'Sonora',
+  model: 'Phrase ecology',
+  port: null,
+  software: true,
+  colour: '#c9a46a',
+  params: [
+    { id: 'level', label: 'Voices', kind: 'knob', def: 0.7, role: ROLE.LEVEL, verified: 'software', hint: 'Loudness of the recorded voices' },
+    { id: 'bed', label: 'Bed', kind: 'knob', def: 0.2, role: ROLE.LEVEL, verified: 'software', hint: 'A soft pad that follows the harmony of the current season' },
+    { id: 'density', label: 'Density', kind: 'knob', def: 0.5, role: ROLE.TEXTURE, verified: 'software', hint: 'How many voices live at once (1 to the capacity)' },
+    { id: 'mutation', label: 'Mutation', kind: 'knob', def: 0.4, role: ROLE.TEXTURE, verified: 'software', hint: 'How often strong voices have transformed offspring' },
+    { id: 'space', label: 'Space', kind: 'knob', def: 0.3, role: ROLE.SPACE, verified: 'software', hint: 'Reverb on the tape' },
+    { id: 'tilt', label: 'Tilt', kind: 'knob', def: 0.65, role: ROLE.COLOUR, verified: 'software', hint: 'Dark (0) to bright (1)' },
+    { id: 'duck', label: 'Make room', kind: 'knob', def: 0.5, role: ROLE.LEVEL, verified: 'software', hint: 'How much the tape steps back while you play' },
+    { id: 'harvest', label: 'Harvest phrases', kind: 'toggle', def: true, role: ROLE.STRUCTURE, verified: 'software', hint: 'Plant every loopable phrase you play' },
+  ],
+  physical: [{ id: 'input', label: 'Input', note: 'Records the Tone Master Pro USB audio (or the simulator). Run Hardware Lab → "no feedback loop" once.' }],
+};
+
+export const PROFILES = { mood: MOOD, blooper: BLOOPER, tmp: TMP, tape: TAPE, thr: THR, crybaby: CRYBABY };
 
 /** Look up a parameter spec by device id and parameter id. */
 export function paramSpec(deviceId, paramId) {

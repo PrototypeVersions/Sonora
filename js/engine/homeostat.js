@@ -21,7 +21,8 @@ export function estimateVitality(rig, metrics = {}) {
   const source = clamp(blooper + (metrics.playing ? 0.6 : 0) + loopOn * 0.4);
   const mood = v('mood.mix') * (wetOn * 0.55 + loopOn * 0.45) * source;
   const playing = metrics.playing ? clamp(0.25 + (metrics.intensity ?? 0) * 0.5) : 0;
-  const model = clamp(blooper * 0.6 + mood * 0.5 + playing * 0.4);
+  const tape = clamp(metrics.tapeActivity ?? 0);
+  const model = clamp(blooper * 0.6 + mood * 0.5 + playing * 0.4 + tape * 0.5);
   if (metrics.outputLevel != null && metrics.outputMeasured) return clamp(model * 0.4 + metrics.outputLevel * 0.6);
   return model;
 }

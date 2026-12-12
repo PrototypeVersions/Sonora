@@ -66,7 +66,7 @@ export function mount(el, app_) {
         <p class="muted small">Using Claude often? The repository includes a Claude skill (<code>skill/sonora-world</code>) so you can simply say “make me a Sonora world for…” in any chat.</p>
         <details class="ref"><summary>Quick reference</summary>
           <h4>Behaviors</h4><ul>${Object.entries(BEHAVIOR_DOCS).map(([k, v]) => `<li><code>${k}</code> ${esc(v)}</li>`).join('')}</ul>
-          <h4>Settings</h4>${['mood', 'blooper', 'tmp'].map((d) => `<p><b>${esc(PROFILES[d].name)}</b><br>${PROFILES[d].params.map((p) => `<code>${d}.${p.id}</code>`).join(' ')}</p>`).join('')}
+          <h4>Settings</h4>${['mood', 'blooper', 'tmp', 'tape'].map((d) => `<p><b>${esc(PROFILES[d].name)}</b><br>${PROFILES[d].params.map((p) => `<code>${d}.${p.id}</code>`).join(' ')}</p>`).join('')}
           <h4>Conditions</h4><p><code>silence</code> <code>intensity</code> <code>density</code> <code>brightness</code> <code>pitch</code> <code>playing</code> <code>minutes</code> <code>phase</code> <code>phaseMinutes</code> <code>bar</code> <code>vitality</code> <code>stagnation</code> <code>blooper.generation</code> <code>every(16)</code> <code>chance(0.3)</code></p>
           <p>Full format: <a href="docs/WORLD_FORMAT.md" target="_blank" rel="noopener">docs/WORLD_FORMAT.md</a></p>
         </details>

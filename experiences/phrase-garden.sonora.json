@@ -1,0 +1,65 @@
+{
+  "sonora": 1,
+  "title": "Phrase Garden",
+  "subtitle": "Play anything. What repeats, takes root.",
+  "description": "No record button and no pedals needed, only the Tone Master Pro. Sonora listens all the time, cuts the loopable heart out of every phrase you play and plants it. Phrases that suit the slowly turning harmony flourish, have strange offspring (reversed, stretched, an octave down) and fade when their season passes. Press K to keep something you just played.",
+  "category": "landscape",
+  "tags": ["living tape", "fender only", "generative", "ambient", "no pedals needed"],
+  "palette": ["#14110c", "#c9a46a", "#7ad1c1", "#efe4cf"],
+  "tempo": { "bpm": 72, "meter": 4 },
+  "rig": {
+    "setup": "any",
+    "looper": "tape",
+    "physical": [
+      { "device": "tmp", "text": "Any clean or lightly driven preset with a little reverb. Set Rig → Listening to the Tone Master Pro, and run the 'no feedback loop' check once." }
+    ]
+  },
+  "tape": {
+    "key": "auto",
+    "capacity": 6,
+    "harvest": "auto",
+    "seasons": { "every": "16 bars", "progression": "drift" },
+    "transforms": { "reverse": 1, "octaveDown": 1, "stretch": 1.5, "smear": 1, "slice": 0.8, "octaveUp": 0.3 },
+    "bed": "pad",
+    "lifespan": "3m",
+    "maturity": "45s"
+  },
+  "start": { "tape": { "level": 0.7, "bed": 0.12, "density": 0.25, "mutation": 0.3, "space": 0.35, "tilt": 0.6, "duck": 0.6, "harvest": true } },
+  "phases": [
+    {
+      "id": "plant",
+      "title": "Planting",
+      "text": "Play short phrases, two to eight seconds, and leave a breath of silence after each. Repeat an idea two or three times and it will loop cleanly.",
+      "length": "5m",
+      "music": { "scale": "A minor pentatonic", "position": 5 },
+      "behaviors": [
+        { "type": "ramp", "target": "tape.density", "from": 0.25, "to": 0.6, "over": "5m", "label": "The garden fills in" },
+        { "type": "ramp", "target": "tape.bed", "from": 0.08, "to": 0.2, "over": "5m" }
+      ],
+      "rules": [
+        { "when": "tape.fragments == 0 and seconds > 40", "do": [{ "message": "Nothing has taken root yet. Try a phrase that repeats, then let it ring into silence." }], "cooldown": "2m", "once": true }
+      ]
+    },
+    {
+      "id": "canopy",
+      "title": "Canopy",
+      "text": "Play with it, or just listen. It keeps growing on its own.",
+      "length": "endless",
+      "behaviors": [
+        { "type": "drift", "target": "tape.density", "min": 0.4, "max": 0.85, "speed": 0.25, "label": "Crowds and clearings" },
+        { "type": "tide", "target": "tape.mutation", "min": 0.2, "max": 0.75, "period": "12m", "label": "Seasons of change" },
+        { "type": "breathe", "target": "tape.tilt", "min": 0.4, "max": 0.8, "period": "96 bars" },
+        { "type": "drift", "target": "tape.space", "min": 0.25, "max": 0.6, "speed": 0.15 },
+        { "type": "follow", "target": "tape.bed", "feature": "silence", "min": 0.12, "max": 0.32, "scale": 30, "smooth": "8s", "label": "The bed swells while you rest" }
+      ],
+      "rules": [
+        { "when": "silence > 25 and tape.voices < 2 and tape.fragments > 0", "do": [{ "tape": "bloom" }], "cooldown": "40s", "say": "The garden brings an old phrase back." },
+        { "when": "every(64) and chance(0.5)", "do": [{ "tape": "rebirth" }], "cooldown": "2m" }
+      ]
+    }
+  ],
+  "invitations": [
+    { "title": "A new seed", "text": "Play a phrase you haven't played yet: a different string set, or the same idea an octave up. Sonora records four bars.", "music": { "scale": "A minor pentatonic", "position": 12 }, "record": { "bars": 4, "into": "tape" }, "every": "8m", "phase": "canopy" }
+  ],
+  "homeostat": { "floor": 0.12, "ceiling": 0.85, "quiet": [{ "tape": "bloom" }], "loud": [{ "tape": "thin" }] }
+}

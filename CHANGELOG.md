@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 (December 2026)
+
+The living tape, and what the real Tone Master Pro taught us.
+
+- **Living tape:** Sonora's own looper. Continuous capture from the Fender's USB audio (4-minute memory), automatic phrase harvest and loop finding, retrospective “Keep that” (K), bar-exact seed recording, an ecology of voices with lifecycles, harmonic seasons with natural selection, offspring by reverse / octave / stretch / smear / slice, a harmonic bed, level matching, ducking while you play, and an echo check. Garden panel in Play; `tape.*` settings automatable; `rig.looper`, `tape` config, phase overrides, `tape` actions and metrics in the world format.
+- **New worlds:** Phrase Garden and Harmonic Seasons (Fender only), Memory River (Blooper + MOOD + tape).
+- **Tone Master Pro, verified on the owner's unit:** the “Tone Master Pro Control” port (never the DAW port), footswitches 1-8 (CC 21-29), expression CCs 1-4 and continuous automation. Lab presets now carry their expression assignments (drive, reverb darkness, reverb mix + decay, delay mix + feedback), written by the new `tools/tmp_preset.py`.
+- **Blooper:** USB performance MIDI confirmed not to work; Sonora only uses TRS MIDI.
+- Takes now record the living tape too. The homeostat counts tape activity.
+
 ## 0.1.0 (December 2026)
 
 First version, built before the MIDI hardware arrived.

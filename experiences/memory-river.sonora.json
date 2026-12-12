@@ -1,0 +1,70 @@
+{
+  "sonora": 1,
+  "title": "Memory River",
+  "subtitle": "The Blooper keeps the present; the tape remembers the rest",
+  "description": "The Blooper holds your current loop and keeps ageing it. Upstream, the living tape hears everything that comes out of the Tone Master Pro (your playing, the loop, the MOOD) and carries smeared, stretched and reversed memories of it downstream. An hour in, the river is full of things you played long ago.",
+  "category": "landscape",
+  "tags": ["living tape", "blooper", "mood", "long form", "memory"],
+  "palette": ["#0a1016", "#8fb7d8", "#c9a46a", "#e9eef2"],
+  "tempo": { "bpm": 66, "meter": 4 },
+  "key": "C",
+  "scale": "lydian",
+  "rig": {
+    "setup": "lab",
+    "tmpPreset": "lab:B",
+    "looper": "blooper",
+    "destructive": true,
+    "physical": [ { "device": "tmp", "text": "Listening set to the Tone Master Pro so the tape hears the whole rig." } ]
+  },
+  "tape": {
+    "key": "C",
+    "mode": "major",
+    "capacity": 4,
+    "harvest": "auto",
+    "minScore": 0.35,
+    "seasons": { "every": "24 bars", "progression": "drift" },
+    "transforms": { "smear": 2.5, "stretch": 2, "reverse": 1.2, "octaveDown": 1, "slice": 0.5, "octaveUp": 0 },
+    "bed": "off",
+    "lifespan": "6m",
+    "maturity": "60s"
+  },
+  "start": {
+    "mood": { "time": 0.65, "mix": 0.45, "length": 0.7, "modifyWet": 0.55, "clock": 0.6, "modifyLoop": 0.5, "wetMode": "reverb", "routing": "both", "loopMode": "stretch", "channels": "both" },
+    "blooper": { "volume": 0.7, "layers": 1, "repeats": 1, "stability": 0.1 },
+    "tmp": { "exp3": 0.45, "exp4": 0.15 },
+    "tape": { "level": 0.55, "density": 0.35, "mutation": 0.6, "space": 0.55, "tilt": 0.45, "duck": 0.55, "bed": 0 }
+  },
+  "phases": [
+    {
+      "id": "source",
+      "title": "The source",
+      "kind": "gather",
+      "seeds": [
+        { "title": "Spring", "text": "Cmaj7 to Fmaj7#11, slow arpeggios, two bars each.", "music": { "chords": [ { "chord": "Cmaj7", "frets": "x32000", "bars": 2 }, { "chord": "Fmaj7#11", "frets": "xx3210", "bars": 2 } ], "pattern": "arp" }, "record": { "bars": 4, "as": "new", "slot": 1 } },
+        { "title": "Current", "text": "A slow melody in C lydian; lean on the F#.", "music": { "scale": "C lydian", "position": 7 }, "record": { "bars": 4, "as": "overdub" } }
+      ]
+    },
+    {
+      "id": "river",
+      "title": "Downstream",
+      "text": "The loop ages; the tape remembers. Add a phrase whenever you like.",
+      "length": "endless",
+      "behaviors": [
+        { "type": "loop", "mode": "mutate", "every": 16, "passBars": 8, "maxGenerations": 4, "renew": "slot" },
+        { "type": "ramp", "target": "tape.density", "from": 0.35, "to": 0.8, "over": "20m", "label": "Memories accumulate" },
+        { "type": "tide", "target": "tape.level", "min": 0.4, "max": 0.75, "period": "15m" },
+        { "type": "drift", "target": "mood.time", "min": 0.4, "max": 0.9, "speed": 0.3 },
+        { "type": "follow", "target": "blooper.volume", "feature": "intensity", "min": 0.75, "max": 0.4, "smooth": "2s" },
+        { "type": "breathe", "target": "tape.tilt", "min": 0.3, "max": 0.65, "period": "128 bars" }
+      ],
+      "rules": [
+        { "when": "every(48)", "do": [{ "tape": "rebirth" }], "cooldown": "3m", "say": "A memory changes shape." },
+        { "when": "minutes > 30 and chance(0.3)", "do": [{ "tape": "thin" }, { "tape": "bloom" }], "cooldown": "4m" }
+      ]
+    }
+  ],
+  "invitations": [
+    { "title": "Throw a stone", "text": "Play one short phrase over the loop. The tape will catch it on its way past.", "music": { "scale": "C lydian", "position": 12 }, "every": "6m" }
+  ],
+  "homeostat": { "floor": 0.15, "ceiling": 0.85 }
+}

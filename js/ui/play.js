@@ -9,6 +9,7 @@ import { PROFILES } from '../devices/profiles.js';
 import { LAB_PRESETS, loadLabSlots } from '../devices/labpresets.js';
 import { isLabPresetKey } from '../engine/experience.js';
 import { store, saveTake } from '../store.js';
+import { gardenHTML, bindGarden, updateGarden } from './garden.js';
 
 let root;
 let app;
@@ -60,6 +61,7 @@ export function mount(el, app_) {
         <aside class="now" id="pl-now"></aside>
       </div>
       <div class="pedals" id="pl-pedals">${pedalHTML('mood')}${pedalHTML('blooper')}${pedalHTML('tmp', { compact: true })}</div>
+      <div id="pl-garden">${gardenHTML()}</div>
       <details class="river" open>
         <summary>What's happening <span class="muted" id="pl-alive"></span></summary>
         <ol id="pl-log"></ol>
@@ -73,6 +75,8 @@ export function mount(el, app_) {
     getStatus: () => app.conductor.status(),
   });
   bindPedals($('#pl-pedals', root), app.rig);
+  bindPedals($('#gd-knobs', root), app.rig);
+  bindGarden(root, app);
 
   $('#pl-start', root).addEventListener('click', async () => {
     if (app.conductor.running) app.stopWorld();
@@ -206,7 +210,8 @@ function setupCard(world) {
   const steps = [];
   if (app.settings.setup !== 'desk' && key) steps.push(`Tone Master Pro: Sonora will call up <b>${esc(LAB_PRESETS[key].name)}</b> (preset ${slots[key] ?? '?'}).`);
   for (const p of world.rig.physical) steps.push(`<b>${esc(PROFILES[p.device]?.name ?? p.device ?? '')}</b> ${esc(p.text ?? p.note ?? '')}`);
-  if (world.rig.destructive !== false) steps.push('This world may <b>erase and re-record Blooper loops</b>. Save anything you want to keep first.');
+  if (world.rig.looper === 'tape') steps.push('This world records into Sonora’s <b>living tape</b>, not the Blooper. Nothing on your pedals is erased; your phrases grow into a garden you can hear in the panel below.');
+  else if (world.rig.destructive !== false) steps.push('This world may <b>erase and re-record Blooper loops</b>. Save anything you want to keep first.');
   steps.push('Guitar volume up, tone where you like it. Wah parked unless the world cues it.');
   return `
     <div class="card-now intro">
@@ -286,6 +291,8 @@ function update() {
   const c = app.conductor;
   const tr = app.transport;
   updatePedals($('#pl-pedals', root), app.rig, { blooperSim: app.sim.ready ? app.sim.blooperState : null });
+  updatePedals($('#gd-knobs', root), app.rig, {});
+  updateGarden(root, app);
   $('#pl-clock', root).textContent = formatTime(c.running ? c.now : 0);
   $('#pl-vital', root).style.width = `${Math.round((c.homeostat?.vitality ?? 0) * 100)}%`;
   // Count-in and recording overlays.
@@ -320,14 +327,13 @@ async function toggleTake() {
     recorder.stop();
     return;
   }
-  let stream = null;
-  if (app.listener.stream && app.listener.mode === 'device') stream = app.listener.stream;
-  else {
-    await app.ensureAudio();
-    const dest = app.sim.ctx.createMediaStreamDestination();
-    app.sim.master.connect(dest);
-    stream = dest.stream;
-  }
+  // A take is everything you hear: your rig (or the simulator) plus the living tape.
+  await app.ensureAudio();
+  const dest = app.sim.ctx.createMediaStreamDestination();
+  if (app.listener.mode === 'device' && app.listener.node) app.listener.node.connect(dest);
+  else app.sim.master.connect(dest);
+  if (app.tape.ready) app.tape.limiter.connect(dest);
+  const stream = dest.stream;
   const chunks = [];
   const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : '';
   recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : {});

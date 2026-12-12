@@ -9,8 +9,8 @@
 import { Emitter } from './bus.js';
 
 const ROLE_HINTS = {
-  pedals: [/c2midi/i, /cme/i, /midi ?box/i, /usb midi/i, /um-?one/i, /mio/i],
-  tmp: [/tone ?master/i, /tmp/i, /fender/i],
+  pedals: [/c2midi/i, /cme/i, /midi ?box/i, /um-?one/i, /mio/i],
+  tmp: [/tone ?master.*control/i, /tone ?master(?!.*daw)/i, /fender(?!.*daw)/i],
 };
 
 export class MidiManager extends Emitter {
@@ -90,8 +90,13 @@ export class MidiManager extends Emitter {
     for (const role of Object.keys(this.roles)) {
       const current = outs.find((o) => o.id === this.roles[role]);
       if (current) continue;
-      const hit = outs.find((o) => ROLE_HINTS[role].some((re) => re.test(o.name)));
-      if (hit && !Object.values(this.roles).includes(hit.id)) this.roles[role] = hit.id;
+      // Try hints in priority order (e.g. "Tone Master Pro Control" before any other TMP port).
+      let hit = null;
+      for (const re of ROLE_HINTS[role]) {
+        hit = outs.find((o) => re.test(o.name) && !/daw/i.test(o.name) && !Object.values(this.roles).includes(o.id));
+        if (hit) break;
+      }
+      if (hit) this.roles[role] = hit.id;
     }
     this._save();
   }

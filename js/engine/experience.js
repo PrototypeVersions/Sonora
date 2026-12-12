@@ -14,8 +14,11 @@ export const FORMAT_VERSION = 1;
 
 export const BEHAVIOR_TYPES = ['drift', 'breathe', 'tide', 'ramp', 'steps', 'follow', 'pulse', 'wander', 'loop', 'capture'];
 export const LOOP_MODES = ['mutate', 'rotate', 'resample', 'renew'];
-export const ACTION_KEYS = ['set', 'blooper', 'mood', 'tmp', 'phase', 'invite', 'message', 'tempo', 'enable', 'disable', 'snapshot', 'wait'];
+export const ACTION_KEYS = ['set', 'blooper', 'mood', 'tmp', 'tape', 'phase', 'invite', 'message', 'tempo', 'enable', 'disable', 'snapshot', 'wait'];
 export const BLOOPER_ACTIONS = ['record', 'play', 'overdub', 'stop', 'undo', 'redo', 'erase', 'recall', 'save', 'mutate', 'renew', 'resample'];
+export const TAPE_ACTIONS = ['record', 'keep', 'bloom', 'thin', 'rebirth', 'clear'];
+export const TAPE_TRANSFORMS = ['reverse', 'octaveDown', 'octaveUp', 'stretch', 'smear', 'slice'];
+export const LOOPERS = ['blooper', 'tape'];
 export const FEATURES = ['intensity', 'level', 'silence', 'density', 'brightness', 'pitch', 'playing', 'outputLevel'];
 export const CATEGORIES = ['landscape', 'journey', 'jam', 'song', 'lesson', 'lab'];
 
@@ -79,6 +82,12 @@ export function validateWorld(input) {
     err('rig.tmpPreset', `Tone Master Pro preset "${w.rig.tmpPreset}" must be 1-504 or a lab preset name such as "lab:A".`);
   }
 
+  w.rig.looper = w.rig.looper ?? 'blooper';
+  if (!LOOPERS.includes(w.rig.looper)) { err('rig.looper', `rig.looper must be "blooper" or "tape", not "${w.rig.looper}".`); w.rig.looper = 'blooper'; }
+
+  // The living tape (Sonora's own looper).
+  w.tape = w.tape != null || w.rig.looper === 'tape' ? checkTape(w.tape ?? {}, 'tape', err, warn, dur, false) : null;
+
   // Device states.
   w.start = checkState(w.start ?? {}, 'start', err, warn);
 
@@ -123,6 +132,7 @@ export function validateWorld(input) {
       err(`${p}.tmpPreset`, `Tone Master Pro preset "${ph.tmpPreset}" must be 1-504 or "lab:A"…`);
     }
     out.music = checkMusic(ph.music, `${p}.music`, warn);
+    if (ph.tape != null) out.tape = checkTape(ph.tape, `${p}.tape`, err, warn, dur, true);
     return out;
   });
 
@@ -166,12 +176,15 @@ export function validateWorld(input) {
   }
 
   // Recordings longer than ~20 s risk the Blooper's (and the simulator's) loop limit.
+  // (The living tape keeps up to 30 s per fragment.)
   const recSeconds = (bars) => (bars * w.tempo.meter * 60) / w.tempo.bpm;
+  const intoTape = (rec) => (rec?.into ?? w.rig.looper) === 'tape';
   w.phases.forEach((ph, i) => (ph.seeds ?? []).forEach((sd, j) => {
-    if (sd?.record && recSeconds(sd.record.bars) > 20) warn(`phases[${i}].seeds[${j}].record.bars`, `${sd.record.bars} bars at ${w.tempo.bpm} BPM is ${Math.round(recSeconds(sd.record.bars))} s; keep loops under about 20 s.`);
+    if (sd?.record && intoTape(sd.record) && recSeconds(sd.record.bars) > 30) warn(`phases[${i}].seeds[${j}].record.bars`, `${sd.record.bars} bars at ${w.tempo.bpm} BPM is ${Math.round(recSeconds(sd.record.bars))} s; the living tape keeps 30 s per fragment.`);
+    else if (sd?.record && !intoTape(sd.record) && recSeconds(sd.record.bars) > 20) warn(`phases[${i}].seeds[${j}].record.bars`, `${sd.record.bars} bars at ${w.tempo.bpm} BPM is ${Math.round(recSeconds(sd.record.bars))} s; keep loops under about 20 s.`);
   }));
   w.invitations.forEach((inv, i) => {
-    if (inv.record && recSeconds(inv.record.bars) > 20) warn(`invitations[${i}].record.bars`, `${inv.record.bars} bars at ${w.tempo.bpm} BPM is ${Math.round(recSeconds(inv.record.bars))} s; keep loops under about 20 s.`);
+    if (inv.record && !intoTape(inv.record) && recSeconds(inv.record.bars) > 20) warn(`invitations[${i}].record.bars`, `${inv.record.bars} bars at ${w.tempo.bpm} BPM is ${Math.round(recSeconds(inv.record.bars))} s; keep loops under about 20 s.`);
   });
 
   w.listen = { enabled: !!(w.listen?.enabled ?? true) };
@@ -201,7 +214,7 @@ function checkState(state, path, err, warn) {
   const out = {};
   if (!isPlainObject(state)) { err(path, 'Device settings must be an object like { "mood": { "mix": 0.5 } }.'); return out; }
   for (const [d, params] of Object.entries(state)) {
-    if (!PROFILES[d]) { warn(`${path}.${d}`, `Unknown device "${d}" (known: mood, blooper, tmp).`); continue; }
+    if (!PROFILES[d]) { warn(`${path}.${d}`, `Unknown device "${d}" (known: mood, blooper, tmp, tape).`); continue; }
     if (!isPlainObject(params)) { err(`${path}.${d}`, 'Device settings must be an object.'); continue; }
     out[d] = {};
     for (const [p, v] of Object.entries(params)) {
@@ -279,6 +292,7 @@ function checkActions(list, path, err, warn) {
     }
     if (key === 'blooper' && !BLOOPER_ACTIONS.includes(a.blooper)) err(`${p}.blooper`, `Blooper action must be one of: ${BLOOPER_ACTIONS.join(', ')}.`);
     if (key === 'blooper' && ['recall', 'save'].includes(a.blooper) && !(a.slot >= 1 && a.slot <= 16)) err(`${p}.slot`, 'Blooper slots are 1-16.');
+    if (key === 'tape' && !TAPE_ACTIONS.includes(a.tape)) err(`${p}.tape`, `Tape action must be one of: ${TAPE_ACTIONS.join(', ')}.`);
     if (key === 'tmp' && !isPlainObject(a.tmp)) err(`${p}.tmp`, '"tmp" needs { "preset": n } or { "scene": n }.');
     return a;
   }).filter(Boolean);
@@ -303,7 +317,65 @@ function checkRecord(rec, path, err, warn) {
   const out = { bars: 4, as: 'new', ...rec };
   if (!['new', 'overdub', 'replace'].includes(out.as)) { warn(`${path}.as`, `record "as" should be new, overdub or replace; using new.`); out.as = 'new'; }
   if (out.slot != null && !(out.slot >= 1 && out.slot <= 16)) err(`${path}.slot`, 'Blooper slots are 1-16.');
+  if (out.into != null && !LOOPERS.includes(out.into)) { warn(`${path}.into`, 'record "into" should be "blooper" or "tape"; using the world\'s looper.'); delete out.into; }
   out.bars = Math.max(1, Math.min(64, Math.round(Number(out.bars) || 4)));
+  return out;
+}
+
+/**
+ * The living tape's settings. With partial=true (phase overrides) only the
+ * fields given are normalized; otherwise defaults are filled in.
+ */
+function checkTape(t, path, err, warn, dur, partial) {
+  if (!isPlainObject(t)) { err(path, '"tape" must be an object.'); return partial ? {} : { fresh: false }; }
+  const out = {};
+  const has = (k) => t[k] != null;
+  if (!partial) out.fresh = !!t.fresh;
+  if (has('key')) {
+    if (t.key !== 'auto' && parseScale(`${t.key} major`) == null) warn(`${path}.key`, `Couldn't read tape key "${t.key}"; listening for the key instead.`);
+    out.key = t.key !== 'auto' && parseScale(`${t.key} major`) != null ? String(t.key) : 'auto';
+  }
+  if (has('mode')) out.mode = String(t.mode);
+  if (has('capacity') || !partial) out.capacity = Math.round(clampNum(t.capacity, 6, 1, 10));
+  if (has('harvest') || !partial) {
+    out.harvest = ['auto', 'manual'].includes(t.harvest) ? t.harvest : 'auto';
+    if (has('harvest') && out.harvest !== t.harvest) warn(`${path}.harvest`, 'harvest should be "auto" or "manual".');
+  }
+  if (has('minScore')) out.minScore = clampNum(t.minScore, 0.45, 0, 1);
+  for (const [k, def] of [['lifespan', '150s'], ['maturity', '40s']]) {
+    if (has(k) || !partial) {
+      const sec = dur(t[k] ?? def);
+      if (sec == null) err(`${path}.${k}`, `Couldn't read ${k} "${t[k]}".`);
+      out[k] = sec ?? dur(def);
+    }
+  }
+  if (has('seasons') || !partial) {
+    const se = isPlainObject(t.seasons) ? t.seasons : {};
+    if (has('seasons') && !isPlainObject(t.seasons)) err(`${path}.seasons`, '"seasons" must be an object like { "every": "16 bars", "progression": ["i", "VI", "III", "VII"] }.');
+    const every = dur(se.every ?? '16 bars');
+    if (every == null) err(`${path}.seasons.every`, `Couldn't read "${se.every}".`);
+    let progression = se.progression ?? 'drift';
+    if (progression !== 'drift') {
+      if (!Array.isArray(progression) || !progression.length) { err(`${path}.seasons.progression`, 'progression must be "drift" or a list of chords such as ["I", "vi", "IV", "V"] or ["Am", "F"].'); progression = 'drift'; }
+      else progression = progression.map(String);
+    }
+    out.seasons = { every: every ?? 32, progression };
+  }
+  if (has('transforms')) {
+    if (!isPlainObject(t.transforms)) err(`${path}.transforms`, 'transforms must be an object of weights, e.g. { "reverse": 1, "stretch": 2 }.');
+    else {
+      out.transforms = {};
+      for (const [k, v] of Object.entries(t.transforms)) {
+        if (!TAPE_TRANSFORMS.includes(k)) { warn(`${path}.transforms.${k}`, `Unknown transform "${k}" (known: ${TAPE_TRANSFORMS.join(', ')}).`); continue; }
+        out.transforms[k] = clampNum(v === true ? 1 : v === false ? 0 : v, 1, 0, 10);
+      }
+    }
+  }
+  if (has('bed')) {
+    const voicing = typeof t.bed === 'string' ? t.bed : t.bed?.voicing;
+    out.bed = { voicing: ['pad', 'drone', 'off'].includes(voicing) ? voicing : 'pad' };
+    if (voicing && out.bed.voicing !== voicing) warn(`${path}.bed`, 'bed voicing should be "pad", "drone" or "off".');
+  }
   return out;
 }
 
@@ -348,5 +420,6 @@ export function summarizeWorld(w) {
   }
   for (const b of w.behaviors) if (b.target) devices.add(b.target.split('.')[0]);
   if (w.rig.tmpPreset) devices.add('tmp');
+  if (w.tape || w.rig.looper === 'tape') devices.add('tape');
   return { minutes: Math.round(total / 60), endless, seeds, devices: [...devices].filter((d) => PROFILES[d]) };
 }
