@@ -7,9 +7,20 @@ assignments in the format verified on the owner's unit (Dec 2026):
 
   exp.exp1 / exp.exp2 / exp.midiExp1 / exp.midiExp2 = [assignment, ...]
 
+and footswitch assignments in the format of Fender's own factory preset
+"FX: Pedal Board 2" (exported from the owner's unit, Dec 2026):
+
+  ftsw = 20 lists; list i holds the switch answering MIDI CC 21 + i.
+  In eight-effects mode FS1-FS4 are lists 0-3 and FS5-FS8 are lists 5-8
+  (list 4 = CC 25 is unused); lists 9-19 are empty in factory presets.
+  Each switch: {colorA, colorB: 0, customLabel, func: "on-off",
+  isActive (= the block is on when the preset loads), linkGroup: 0,
+  nodes: [{groupId, nodeId}], switchType: 0}
+
 Usage:
   python3 tools/tmp_preset.py show FILE.preset
   python3 tools/tmp_preset.py add-exp FILE.preset presets/expressions.json [OUT.preset]
+  python3 tools/tmp_preset.py add-fs FILE.preset presets/footswitches.json [OUT.preset]
 """
 import json
 import sys
@@ -83,6 +94,57 @@ def add_expressions(preset, spec):
     return added
 
 
+FS_INDEX = {1: 0, 2: 1, 3: 2, 4: 3, 5: 5, 6: 6, 7: 7, 8: 8}
+# Colour numbers Fender's factory preset uses per block type.
+FS_COLOURS = {'loop': 1, 'dynamics': 3, 'modulation': 5, 'reverb': 7, 'delay': 9, 'chorus': 11, 'drive': 13, 'amp': 13, 'other': 15}
+
+
+def footswitch(nodes_, active, label='', colour=15):
+    return {
+        'colorA': int(colour),
+        'colorB': 0,
+        'customLabel': label,
+        'func': 'on-off',
+        'isActive': bool(active),
+        'linkGroup': 0,
+        'nodes': nodes_,
+        'switchType': 0,
+    }
+
+
+def add_footswitches(preset, spec):
+    """spec: {"switches": [{"fs": 1-8, "nodes": [prefix, ...], "label": "", "colour": "loop"}]}.
+
+    A switch whose blocks aren't in this preset is skipped (so one spec can
+    serve presets with different chains). Returns [(fs, [nodeIds])].
+    """
+    ftsw = preset.get('ftsw') or []
+    ftsw = (ftsw + [[] for _ in range(20)])[:20]
+    added = []
+    for sw in spec.get('switches', []):
+        fs = int(sw['fs'])
+        if fs not in FS_INDEX:
+            raise ValueError(f'footswitch {fs}: use 1-8')
+        found = []
+        states = []
+        for prefix in sw['nodes']:
+            for group, node in nodes(preset):
+                if node['nodeId'].startswith(prefix):
+                    found.append({'groupId': group, 'nodeId': node['nodeId']})
+                    states.append(not node.get('dspUnitParameters', {}).get('bypass', False))
+                    break
+        if not found or (sw.get('all', True) and len(found) < len(sw['nodes'])):
+            continue
+        if len(set(states)) > 1:
+            raise ValueError(f'footswitch {fs}: its blocks start in different on/off states')
+        colour = sw.get('colour', 'other')
+        colour = FS_COLOURS.get(colour, colour) if isinstance(colour, str) else colour
+        ftsw[FS_INDEX[fs]] = [footswitch(found, states[0], sw.get('label', ''), colour)]
+        added.append((fs, [n['nodeId'] for n in found]))
+    preset['ftsw'] = ftsw
+    return added
+
+
 def main(argv):
     if len(argv) >= 2 and argv[0] == 'show':
         p = load(argv[1])
@@ -92,6 +154,13 @@ def main(argv):
         for slot in SLOTS:
             for a in (p.get('exp', {}).get(slot) or []):
                 print(f"  {slot}: {a['nodeId']}.{a['paramId']} {a['heel']}→{a['toe']}")
+        inv = {i: fs for fs, i in FS_INDEX.items()}
+        for i, lst in enumerate(p.get('ftsw') or []):
+            for sw in lst:
+                name = f"FS{inv[i]}" if i in inv else f"list {i}"
+                blocks = ' + '.join(n['nodeId'] for n in sw.get('nodes', []))
+                label = f' "{sw["customLabel"]}"' if sw.get('customLabel') else ''
+                print(f"  {name} (CC {21 + i}){label}: {sw.get('func')} {blocks} {'on' if sw.get('isActive') else 'off'} at load")
         return 0
     if len(argv) >= 3 and argv[0] == 'add-exp':
         p = load(argv[1])
@@ -102,6 +171,16 @@ def main(argv):
         save(p, argv[3] if len(argv) > 3 else argv[1])
         for a in added:
             print('  +', *a)
+        return 0
+    if len(argv) >= 3 and argv[0] == 'add-fs':
+        p = load(argv[1])
+        with open(argv[2]) as f:
+            spec = json.load(f)
+        added = add_footswitches(p, spec)
+        p['info']['preset_id'] = str(uuid.uuid4())
+        save(p, argv[3] if len(argv) > 3 else argv[1])
+        for fs, ids in added:
+            print(f'  + FS{fs}', ' + '.join(ids))
         return 0
     print(__doc__)
     return 2

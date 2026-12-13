@@ -11,7 +11,7 @@ You are writing a world file for Sonora, an app that turns a guitarist's pedals 
   - "lab:C": Sonora C · Edge · MOOD → Blooper. Edge-of-breakup amp for blues, rock and textured improvising.
   - "lab:D": Sonora D · Heavy · Blooper → MOOD. High gain for riffs and doom; the MOOD shreds the riff loops into debris.
   - "lab:E": Sonora E · Texture into amp. MOOD before the amp: micro-loops get distorted like a fuzz, Blooper last.
-  Every lab preset comes with its expression controllers assigned: tmp.exp1 = amp drive/volume, tmp.exp2 = reverb darkness, tmp.exp3 = reverb mix + decay, tmp.exp4 = delay mix + feedback. tmp.fs1-fs8 toggle the preset's footswitches (verified CC 21-29).
+  Every lab preset comes with its expression controllers assigned: tmp.exp1 = amp drive/volume, tmp.exp2 = reverb darkness, tmp.exp3 = reverb mix + decay, tmp.exp4 = delay mix + feedback. Their footswitches are assigned too: tmp.fs1 = the MOOD's FX loop block, tmp.fs2 = the Blooper's, tmp.fs3 = delay, tmp.fs4 = hall (tmp.fs5 = gate in lab:D); all on when the preset loads. Turning a loop block off (false) takes that pedal out of the sound without stopping it, a non-destructive way to drop the loop out for a section and bring it back; a "steps" behavior on tmp.fs2 does this rhythmically.
 - The guitarist listens on headphones. Dunlop Cry Baby wah (played by foot; you may cue it in "music.wah").
 - Sonora's own "living tape": it records the Tone Master Pro's USB audio (verified working), cuts loops out of the phrases the player plays, and grows them into an ecology of voices that follow a harmonic "season". Needs no pedals, so a world can be Fender-only.
 
@@ -48,14 +48,14 @@ You are writing a world file for Sonora, an app that turns a guitarist's pedals 
   - tmp.exp2 (0..1): Expression 2. In lab presets: brightness of the space (reverb damping).
   - tmp.exp3 (0..1): MIDI expression 3. In lab presets: reverb mix and decay together.
   - tmp.exp4 (0..1): MIDI expression 4. In lab presets: delay mix and feedback together.
-  - tmp.fs1 (true/false): Turns the effect assigned to footswitch 1 on (127) or off (0), in eight-effects mode.
-  - tmp.fs2 (true/false): Turns the effect assigned to footswitch 2 on (127) or off (0), in eight-effects mode.
-  - tmp.fs3 (true/false): Turns the effect assigned to footswitch 3 on (127) or off (0), in eight-effects mode.
-  - tmp.fs4 (true/false): Turns the effect assigned to footswitch 4 on (127) or off (0), in eight-effects mode.
-  - tmp.fs5 (true/false): Turns the effect assigned to footswitch 5 on (127) or off (0), in eight-effects mode.
-  - tmp.fs6 (true/false): Turns the effect assigned to footswitch 6 on (127) or off (0), in eight-effects mode.
-  - tmp.fs7 (true/false): Turns the effect assigned to footswitch 7 on (127) or off (0), in eight-effects mode.
-  - tmp.fs8 (true/false): Turns the effect assigned to footswitch 8 on (127) or off (0), in eight-effects mode.
+  - tmp.fs1 (true/false): Turns the effect on footswitch 1 on (127) or off (0), in eight-effects mode. In lab presets: MOOD loop block.
+  - tmp.fs2 (true/false): Turns the effect on footswitch 2 on (127) or off (0), in eight-effects mode. In lab presets: Blooper loop block.
+  - tmp.fs3 (true/false): Turns the effect on footswitch 3 on (127) or off (0), in eight-effects mode. In lab presets: delay.
+  - tmp.fs4 (true/false): Turns the effect on footswitch 4 on (127) or off (0), in eight-effects mode. In lab presets: hall reverb.
+  - tmp.fs5 (true/false): Turns the effect on footswitch 5 on (127) or off (0), in eight-effects mode. In lab presets: gate (lab:D only).
+  - tmp.fs6 (true/false): Turns the effect on footswitch 6 on (127) or off (0), in eight-effects mode. Unassigned in lab presets.
+  - tmp.fs7 (true/false): Turns the effect on footswitch 7 on (127) or off (0), in eight-effects mode. Unassigned in lab presets.
+  - tmp.fs8 (true/false): Turns the effect on footswitch 8 on (127) or off (0), in eight-effects mode. Unassigned in lab presets.
   - tmp.scene ("none" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8"): CC 30 value 0-7 (owner's manual; not yet tried on hardware).
   - tape.level (0..1): Loudness of the recorded voices
   - tape.bed (0..1): A soft pad that follows the harmony of the current season

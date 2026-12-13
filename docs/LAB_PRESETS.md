@@ -37,6 +37,22 @@ The ranges live in `presets/expressions.json`. `tools/tmp_preset.py` writes them
 
 Which TMP controller number lands on which `exp` list (CC 3 → `midiExp1`) follows Fender's naming; the Hardware Lab sweep confirms it on your unit.
 
+## Footswitches (also inside the files)
+
+Each lab preset's footswitches (eight-effects mode) are assigned and labelled on the unit:
+
+| Sonora | Switch (CC) | Toggles | Label |
+| --- | --- | --- | --- |
+| `tmp.fs1` | FS1 (CC 21) | FX Loop 3 block = the MOOD | MOOD |
+| `tmp.fs2` | FS2 (CC 22) | FX Loop 4 block = the Blooper | BLOOPER |
+| `tmp.fs3` | FS3 (CC 23) | Delay | DELAY |
+| `tmp.fs4` | FS4 (CC 24) | Hall reverb | HALL |
+| `tmp.fs5` | FS5 (CC 26) | Gate (lab:D only) | GATE |
+
+Everything is on when a preset loads, and Sonora resets what it believes about the switches whenever it recalls a preset. Switching a loop block off takes that pedal out of the sound while it keeps running, so a world can drop the Blooper's loop out for a bridge and bring it back exactly where it would have been. You can also stamp them with your feet.
+
+The format comes from Fender's own factory preset “FX: Pedal Board 2”, exported from the owner's unit: `ftsw` holds 20 lists, list *i* answers CC 21 + *i*; FS1-4 are lists 0-3 and FS5-8 lists 5-8 (list 4, CC 25, is unused). Each switch is `{colorA, colorB: 0, customLabel, func: "on-off", isActive, linkGroup: 0, nodes: [{groupId, nodeId}], switchType: 0}`, with `isActive` matching the block's saved on/off state. `tools/tmp_preset.py` re-encodes that factory preset byte for byte. Custom labels haven't been seen in an export yet; if the unit shows no label or rejects a preset, tell Claude and the labels will be dropped.
+
 ## Rebuilding
 
 The builder (the `tone-master-pro-presets` skill) is private and is **not** in this repository. With it installed:
@@ -45,7 +61,7 @@ The builder (the `tone-master-pro-presets` skill) is private and is **not** in t
 python3 tools/build_lab_presets.py /path/to/tone-master-pro-presets
 ```
 
-builds each recipe in `presets/recipes/` and adds the assignments from `presets/expressions.json`. `python3 tools/tmp_preset.py show presets/Sonora_A_Clean_MOOD_to_Blooper.preset` prints any preset's chain and assignments.
+builds each recipe in `presets/recipes/` and adds the assignments from `presets/expressions.json` and `presets/footswitches.json`. `python3 tools/tmp_preset.py show presets/Sonora_A_Clean_MOOD_to_Blooper.preset` prints any preset's chain and assignments.
 
 ## Making more
 

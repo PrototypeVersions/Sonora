@@ -174,9 +174,14 @@ export const BLOOPER = {
 // (CC 21-24, 26-29) and all four expression controllers (CC 1-4) work.
 // Sonora only knows what it last sent: the Fender doesn't report its state.
 // ---------------------------------------------------------------------------
+// In Sonora's lab presets (presets/footswitches.json): FS1 = the MOOD's FX
+// loop block, FS2 = the Blooper's, FS3 = delay, FS4 = hall, FS5 = gate (lab:D).
+// Turning a loop block off takes that pedal out of the sound without stopping
+// it: a non-destructive way to drop the loop out and bring it back.
+const FS_LAB = { 1: 'MOOD loop block', 2: 'Blooper loop block', 3: 'delay', 4: 'hall reverb', 5: 'gate (lab:D only)' };
 const fs = (n, cc) => ({
-  id: `fs${n}`, label: `Footswitch ${n}`, kind: 'toggle', cc, def: false, role: ROLE.STRUCTURE, verified: 'hardware', lazy: true,
-  hint: `Turns the effect assigned to footswitch ${n} on (127) or off (0), in eight-effects mode.`,
+  id: `fs${n}`, label: `Footswitch ${n}`, kind: 'toggle', cc, def: true, role: ROLE.STRUCTURE, verified: 'hardware', lazy: true,
+  hint: `Turns the effect on footswitch ${n} on (127) or off (0), in eight-effects mode.${FS_LAB[n] ? ` In lab presets: ${FS_LAB[n]}.` : ' Unassigned in lab presets.'}`,
 });
 
 export const TMP = {

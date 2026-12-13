@@ -319,10 +319,10 @@ function tests() {
       outcomes: [{ label: 'All four moved', value: 'ok' }, { label: 'Some didn’t', value: 'fail', hint: 'Tell Claude which ones: the generated assignment for that parameter needs adjusting.' }],
     },
     {
-      id: 'tmp-fs', title: 'Tone Master Pro footswitches',
-      text: 'Confirmed on your unit: footswitches 1-8 (eight-effects mode) answer CC 21-24 and 26-29. Toggle each to see which effect it controls in the current preset.',
-      actions: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ label: `FS ${n}`, run: () => { rig.set(`tmp.fs${n}`, !rig.get(`tmp.fs${n}`), { force: true }); rig.flush(); } })),
-      outcomes: [{ label: 'They toggle', value: 'ok' }, { label: 'They don’t', value: 'fail', hint: 'The preset must be in eight-effects footswitch mode.' }],
+      id: 'tmp-fs', title: 'Lab presets: footswitches come pre-assigned',
+      text: 'Footswitches 1-8 answer CC 21-24 and 26-29 (confirmed on your unit). Lab presets are generated with FS1 = MOOD loop block, FS2 = Blooper loop block, FS3 = delay, FS4 = hall (and FS5 = gate in lab:D), labelled on the unit. Recall a lab preset, then toggle each: the pedal or effect should drop out and come back. A loop block that is off takes the pedal out of the sound without stopping it.',
+      actions: [1, 2, 3, 4, 5].map((n) => ({ label: `FS ${n}`, run: () => { rig.set(`tmp.fs${n}`, !rig.get(`tmp.fs${n}`), { force: true }); rig.flush(); } })),
+      outcomes: [{ label: 'Each one toggles its effect', value: 'ok' }, { label: 'Some don’t', value: 'fail', hint: 'The preset must be in eight-effects footswitch mode. Tell Claude which switch did what, and whether the labels showed.' }],
     },
     {
       id: 'tape-echo', title: 'Living tape: no feedback loop',

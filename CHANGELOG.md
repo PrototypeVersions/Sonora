@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 (December 2026)
+
+- **Footswitches inside the lab presets.** Decoded from Fender's factory “FX: Pedal Board 2” (exported from the owner's unit): FS1 = MOOD loop block, FS2 = Blooper loop block, FS3 = delay, FS4 = hall, FS5 = gate (lab:D), labelled on the unit. `tools/tmp_preset.py add-fs` writes them and re-encodes the factory file byte for byte.
+- A world can now drop the MOOD or the Blooper out of the sound and bring it back without stopping it (`tmp.fs1`, `tmp.fs2`); Memory River uses this. The simulator honours it.
+- Recalling a preset resets what Sonora believes about the footswitches (`Rig.assume`), so the last command sent is never mistaken for the Fender's state.
+
 ## 0.2.0 (December 2026)
 
 The living tape, and what the real Tone Master Pro taught us.

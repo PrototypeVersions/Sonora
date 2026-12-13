@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Rebuild the lab presets: build each recipe with the (private) Tone Master Pro
 preset builder skill, then add the expression assignments in
-presets/expressions.json.
+presets/expressions.json and the footswitch assignments in
+presets/footswitches.json.
 
 The builder and its model database are private and are NOT part of this
 repository. Point to your copy:
@@ -25,6 +26,7 @@ def main(skill):
         print(f'Builder not found at {builder}')
         return 1
     spec = json.loads((REPO / 'presets' / 'expressions.json').read_text())
+    fs_spec = json.loads((REPO / 'presets' / 'footswitches.json').read_text())
     for recipe in sorted((REPO / 'presets' / 'recipes').glob('*.json')):
         out = REPO / 'presets' / f'{recipe.stem}.preset'
         r = subprocess.run([sys.executable, str(builder), 'build', str(recipe), str(out)], capture_output=True, text=True)
@@ -33,8 +35,9 @@ def main(skill):
             return 1
         p = tmp_preset.load(out)
         added = tmp_preset.add_expressions(p, spec)
+        switches = tmp_preset.add_footswitches(p, fs_spec)
         tmp_preset.save(p, out)
-        print(f'✓ {recipe.stem}: {len(added)} expression assignments')
+        print(f'✓ {recipe.stem}: {len(added)} expression assignments, footswitches ' + ', '.join(f'FS{fs}' for fs, _ in switches))
     return 0
 
 

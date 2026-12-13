@@ -1,6 +1,6 @@
 {
   "name": "sonora",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Sonora: a living instrument for guitar, Chase Bliss MOOD and Blooper, and Fender Tone Master Pro.",
   "type": "module",

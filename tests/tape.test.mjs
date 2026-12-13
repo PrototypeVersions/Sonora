@@ -177,3 +177,21 @@ test('conductor: seeds go into the living tape and tape actions run', () => {
   metrics.tapeActivity = 0.5;
   assert.equal(conductor.metric('tape.activity'), 0.5);
 });
+
+test('rig: recalling a lab preset resets what Sonora believes about its footswitches', async () => {
+  const { Rig } = await import('../js/core/rig.js');
+  const sent = [];
+  const rig = new Rig({ send: (port, bytes) => sent.push([port, ...bytes]), now: () => 0 });
+  rig.set('tmp.fs2', false); // drop the Blooper out of the sound
+  rig.flush();
+  assert.deepEqual(sent.pop(), ['tmp', 0xb0, 22, 0]);
+  rig.tmpPreset(402, { labSlots: { B: 402 } });
+  assert.equal(rig.get('tmp.fs2'), true, 'the preset brought the block back');
+  sent.length = 0;
+  rig.set('tmp.fs2', true);
+  rig.flush();
+  assert.equal(sent.length, 0, 'nothing to send: it is already on');
+  rig.set('tmp.fs2', false);
+  rig.flush();
+  assert.deepEqual(sent.pop(), ['tmp', 0xb0, 22, 0]);
+});

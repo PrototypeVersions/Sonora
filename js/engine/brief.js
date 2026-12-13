@@ -25,7 +25,7 @@ export function buildBrief(idea = '', { example } = {}) {
 - Chase Bliss Blooper (looper with modifiers, 16 loop slots, follows MIDI clock). Max loop about 20-40 s, so keep recordings under 20 s (bars × beats × 60 / bpm).
 - Fender Tone Master Pro: amp + effects; the MOOD sits in FX Loop 3 and the Blooper in FX Loop 4. Sonora recalls "lab presets" that set the chain order:
 ${labs}
-  Every lab preset comes with its expression controllers assigned: tmp.exp1 = amp drive/volume, tmp.exp2 = reverb darkness, tmp.exp3 = reverb mix + decay, tmp.exp4 = delay mix + feedback. tmp.fs1-fs8 toggle the preset's footswitches (verified CC 21-29).
+  Every lab preset comes with its expression controllers assigned: tmp.exp1 = amp drive/volume, tmp.exp2 = reverb darkness, tmp.exp3 = reverb mix + decay, tmp.exp4 = delay mix + feedback. Their footswitches are assigned too: tmp.fs1 = the MOOD's FX loop block, tmp.fs2 = the Blooper's, tmp.fs3 = delay, tmp.fs4 = hall (tmp.fs5 = gate in lab:D); all on when the preset loads. Turning a loop block off (false) takes that pedal out of the sound without stopping it, a non-destructive way to drop the loop out for a section and bring it back; a "steps" behavior on tmp.fs2 does this rhythmically.
 - The guitarist listens on headphones. Dunlop Cry Baby wah (played by foot; you may cue it in "music.wah").
 - Sonora's own "living tape": it records the Tone Master Pro's USB audio (verified working), cuts loops out of the phrases the player plays, and grows them into an ecology of voices that follow a harmonic "season". Needs no pedals, so a world can be Fender-only.
 

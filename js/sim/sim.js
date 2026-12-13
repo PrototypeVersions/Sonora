@@ -109,11 +109,14 @@ export class SimRig extends Emitter {
     this.wetIn.connect(this.verb).connect(this.verbGain).connect(this.wetOut);
     this.wetIn.connect(this.delay).connect(this.delayGain).connect(this.wetOut);
     this.wetIn.connect(this.slip).connect(this.slipGain).connect(this.wetOut);
-    this.wetOut.connect(this.moodOut);
+    // moodFx: 0 while the Tone Master Pro's MOOD loop block is off (FS1 in lab presets).
+    this.moodFx = g(1);
+    this.moodFx.connect(this.moodOut);
+    this.wetOut.connect(this.moodFx);
     this.looper = new AudioWorkletNode(ctx, 'sonora-microlooper', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
     this.moodIn.connect(this.looper);
     this.looperGain = g(0.8);
-    this.looper.connect(this.looperGain).connect(this.moodOut);
+    this.looper.connect(this.looperGain).connect(this.moodFx);
     this.looperGain.connect(this.wetFromLoop).connect(this.wetIn);
     this.looper.port.onmessage = (e) => this.emit('mood-captured', e.data);
 
@@ -173,7 +176,7 @@ export class SimRig extends Emitter {
     }
     // The looper and wet paths stay wired; only the series order changes.
     this.looperGain.disconnect();
-    this.looperGain.connect(this.moodOut);
+    this.looperGain.connect(this.moodFx);
     this.looperGain.connect(this.wetFromLoop);
     if (chain === 'mood-blooper') {
       this.chainIn.connect(this.ampIn);
@@ -200,6 +203,8 @@ export class SimRig extends Emitter {
     if (!lp) return;
     this.setChain(lp.chain);
     this.setAmp(lp.amp);
+    // Loading a preset puts its blocks back as saved: every lab footswitch on.
+    for (const id of ['fs1', 'fs2', 'fs3', 'fs4']) this._param('tmp', id, true);
     this.emit('lab', key);
   }
 
@@ -286,8 +291,13 @@ export class SimRig extends Emitter {
       return;
     }
     if (device === 'tmp') {
-      if (id === 'exp3') set(this.fxVerbGain.gain, v * 0.9);
-      if (id === 'exp4') set(this.fxDelayGain.gain, v * 0.7);
+      // Lab presets: FS1 MOOD loop, FS2 Blooper loop, FS3 delay, FS4 hall (presets/footswitches.json).
+      this.tmpState = { fs1: true, fs2: true, fs3: true, fs4: true, exp3: 0, exp4: 0, ...this.tmpState, [id]: v };
+      const st = this.tmpState;
+      if (id === 'exp3' || id === 'fs4') set(this.fxVerbGain.gain, st.fs4 ? st.exp3 * 0.9 : 0, 0.08);
+      if (id === 'exp4' || id === 'fs3') set(this.fxDelayGain.gain, st.fs3 ? st.exp4 * 0.7 : 0, 0.08);
+      if (id === 'fs1') set(this.moodFx.gain, v ? 1 : 0, 0.05);
+      if (id === 'fs2') this.blooper.port.postMessage({ type: 'fxloop', on: !!v });
       return;
     }
     if (device !== 'mood') return;
@@ -332,7 +342,11 @@ export class SimRig extends Emitter {
   _applyAll() {
     for (const dev of Object.values(this.rig.devices)) {
       if (!dev.profile.port) continue;
-      for (const spec of dev.profile.params) this._param(dev.id, spec.id, dev.values[spec.id]);
+      for (const spec of dev.profile.params) {
+        // Lazy params (expression, footswitches) mean nothing until a world touches them.
+        if (spec.lazy && !dev.touched.has(spec.id)) continue;
+        this._param(dev.id, spec.id, dev.values[spec.id]);
+      }
     }
   }
 

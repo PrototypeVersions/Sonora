@@ -1,0 +1,10 @@
+{
+  "about": "Footswitch assignments added to every lab preset by tools/build_lab_presets.py. fs = the Tone Master Pro footswitch (eight-effects mode; CC 21, 22, 23, 24, 26, 27, 28, 29 for FS1-8). nodes = block id prefixes; a switch is skipped when its block isn't in the preset.",
+  "switches": [
+    { "fs": 1, "nodes": ["ACD_FxLoop3"], "label": "MOOD", "colour": "loop" },
+    { "fs": 2, "nodes": ["ACD_FxLoop4"], "label": "BLOOPER", "colour": "other" },
+    { "fs": 3, "nodes": ["ACD_BoilerPlate"], "label": "DELAY", "colour": "delay" },
+    { "fs": 4, "nodes": ["ACD_TMLargeHall"], "label": "HALL", "colour": "reverb" },
+    { "fs": 5, "nodes": ["ACD_ChromeGate"], "label": "GATE", "colour": "dynamics" }
+  ]
+}

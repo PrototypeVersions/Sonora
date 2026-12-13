@@ -18,7 +18,8 @@ Sonora drives real gear, so every fact about that gear is labelled.
 | Expression assignments written into a generated `.preset` | A generated preset with an added MIDI Exp 1 → reverb decay assignment imported through Pro Control and worked. Sonora's lab presets now carry their assignments (see [LAB_PRESETS.md](LAB_PRESETS.md)). |
 | TMP USB audio in Chrome | Captures fine; recording several layers works. The guitar came in quieter than synthesized backing, so the living tape normalizes every phrase. Playback follows the Mac's output, so check for feedback (Hardware Lab → “Living tape: no feedback loop”). |
 | Blooper over USB | Firmware updates through BLIP work, but **performance MIDI over USB (volume, stop) did not**. Sonora only controls the Blooper over TRS MIDI from the MIDIbox. |
-| Not yet tested | Chase Bliss TRS MIDI (MIDIbox, C2MIDI Pro and cables still on the way); the TMP's built-in looper by MIDI; what each `ftsw` field in a preset file means. |
+| Footswitch assignments in a `.preset` | Decoded from Fender's factory “FX: Pedal Board 2” exported by the owner: `ftsw` list *i* = CC 21 + *i* (list 4 unused). The lab presets now carry FS1-5 assignments in that format. Importing them is **not yet tested**; custom labels are the least certain part. |
+| Not yet tested | Chase Bliss TRS MIDI (MIDIbox, C2MIDI Pro and cables still on the way); the TMP's built-in looper by MIDI; importing presets with generated footswitch assignments. |
 
 USB detection is not evidence that performance MIDI works (the Blooper shows up over USB but ignores it), and the last value Sonora sent is not proof of a device's state.
 

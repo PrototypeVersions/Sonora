@@ -35,6 +35,8 @@ class BlooperSim extends AudioWorkletProcessor {
     this.seed = 12345;
     this.bpm = 90;
     this.reportTimer = 0;
+    this.inLoop = 1; // 0 while the Tone Master Pro's FX loop block is off (footswitch)
+    this.inLoopTarget = 1;
     this.port.onmessage = (e) => this.onMessage(e.data);
   }
 
@@ -45,6 +47,7 @@ class BlooperSim extends AudioWorkletProcessor {
 
   onMessage(m) {
     if (m.type === 'param') this.p[m.id] = m.value;
+    else if (m.type === 'fxloop') this.inLoopTarget = m.on ? 1 : 0;
     else if (m.type === 'tempo') this.bpm = m.bpm;
     else if (m.type === 'action' || m.type === 'load') {
       if (m.atFrame != null && m.atFrame > currentFrame) this.queue.push(m);
@@ -194,7 +197,11 @@ class BlooperSim extends AudioWorkletProcessor {
     const lpCoef = 1 - Math.exp(-2 * Math.PI * (filterOn ? 200 + Math.pow(filterAmt, 2) * 9000 : 12000 - stab * 9000) / this.sr);
     const beatSamples = (60 / this.bpm) * this.sr;
     for (let i = 0; i < n; i++) {
-      const x = input ? input[i] : 0;
+      // With its FX loop block off, the pedal hears nothing and isn't heard,
+      // but keeps running: the dry guitar goes around it.
+      this.inLoop += (this.inLoopTarget - this.inLoop) * 0.002;
+      const dry = input ? input[i] : 0;
+      const x = dry * this.inLoop;
       let y = 0;
       if (this.state === 'recording') {
         if (this.recPos < this.max) this.recBuf[this.recPos++] = x;
@@ -232,7 +239,7 @@ class BlooperSim extends AudioWorkletProcessor {
         if (this.pos >= this.len) this.pos -= this.len;
         if (this.pos < 0) this.pos += this.len;
       }
-      const o = y * vol + x; // Blooper passes the dry signal through
+      const o = y * vol * this.inLoop + dry; // Blooper passes the dry signal through
       L[i] = o;
       R[i] = o;
     }

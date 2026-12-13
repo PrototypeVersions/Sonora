@@ -43,6 +43,12 @@ export const LAB_PRESETS = {
   },
 };
 
+// Footswitches written into every lab preset (presets/footswitches.json).
+// All are on when the preset loads.
+export const LAB_FOOTSWITCHES = { fs1: 'MOOD loop', fs2: 'Blooper loop', fs3: 'Delay', fs4: 'Hall' };
+LAB_PRESETS.D.footswitches = { ...LAB_FOOTSWITCHES, fs5: 'Gate' };
+for (const lp of Object.values(LAB_PRESETS)) lp.footswitches = lp.footswitches ?? { ...LAB_FOOTSWITCHES };
+
 export const SUGGESTED_SLOTS = { A: 401, B: 402, C: 403, D: 404, E: 405 };
 
 export function loadLabSlots() {

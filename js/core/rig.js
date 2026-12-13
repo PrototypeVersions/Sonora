@@ -7,6 +7,7 @@
 import { Emitter } from './bus.js';
 import { PROFILES, toMidiValue, coerceValue, ccBytes, pcBytes, tmpPresetMessages } from '../devices/profiles.js';
 import { clamp, lerp, deepClone } from './util.js';
+import { loadLabSlots } from '../devices/labpresets.js';
 
 const CURVES = {
   linear: (t) => t,
@@ -118,6 +119,24 @@ export class Rig extends Emitter {
       dev.values[p] = v;
     }
     this.emit('change', { path, value: v, source: opts.source });
+    return true;
+  }
+
+  /**
+   * Record a value the device now has without sending anything, e.g. the
+   * footswitch states a preset restores when it loads.
+   */
+  assume(path, value) {
+    const [d, p] = path.split('.');
+    const dev = this.devices[d];
+    const spec = this.spec(path);
+    if (!dev || !spec) return false;
+    const v = coerceValue(spec, value);
+    this.glides.delete(path);
+    dev.values[p] = v;
+    const mv = toMidiValue(spec, v, this.calibration[d]);
+    if (mv != null) dev.sent[p] = mv;
+    this.emit('change', { path, value: v, source: 'device' });
     return true;
   }
 
@@ -261,6 +280,15 @@ export class Rig extends Emitter {
     const [bank, pc] = tmpPresetMessages(dev.channel, n);
     this.send('tmp', bank, opts.when);
     this.send('tmp', pc, opts.when == null ? undefined : opts.when + 5);
+    // Loading a preset restores its blocks' on/off states, so what Sonora last
+    // sent to the footswitches no longer holds. Lab presets load with every
+    // assigned block on; for any other preset the state is unknown.
+    const isLab = Object.values(opts.labSlots ?? loadLabSlots()).map(Number).includes(Number(n));
+    for (const spec of dev.profile.params) {
+      if (!/^fs\d$/.test(spec.id)) continue;
+      if (isLab) this.assume(`tmp.${spec.id}`, true);
+      else delete dev.sent[spec.id];
+    }
     this.emit('tmpPreset', n);
     return true;
   }
